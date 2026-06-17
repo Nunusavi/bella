@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   initNav();
+  initHero();
 });
 
 function initNav() {
@@ -30,4 +31,33 @@ function initNav() {
     if (e.key === 'Escape') closeMenu();
   });
   overlay?.querySelectorAll('a').forEach(a => a.addEventListener('click', closeMenu));
+}
+
+function initHero() {
+  const heroBg = document.querySelector('.hero-bg');
+  if (heroBg) {
+    heroBg.style.backgroundImage = `url('${BELLA_CONFIG.hero.backgroundImage}')`;
+  }
+
+  const ctaEl = document.querySelector('.hero-cta');
+  if (ctaEl) {
+    ctaEl.textContent = BELLA_CONFIG.hero.ctaText;
+    ctaEl.href = BELLA_CONFIG.hero.ctaLink;
+  }
+
+  const disciplineEl = document.querySelector('.hero-discipline');
+  if (!disciplineEl) return;
+
+  const disciplines = BELLA_CONFIG.hero.disciplines;
+  let index = 0;
+  disciplineEl.textContent = disciplines[0];
+
+  setInterval(() => {
+    disciplineEl.classList.add('fading');
+    setTimeout(() => {
+      index = (index + 1) % disciplines.length;
+      disciplineEl.textContent = disciplines[index];
+      disciplineEl.classList.remove('fading');
+    }, 300);
+  }, 2500);
 }
