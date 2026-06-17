@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   populateFeatures();
   initNav();
   initHero();
+  initGallery();
 });
 
 function populateAbout() {
@@ -119,4 +120,26 @@ function initHero() {
       disciplineEl.classList.remove('fading');
     }, 300);
   }, 2500);
+}
+
+function initGallery() {
+  const strip = document.querySelector('.gallery-strip');
+  if (!strip) return;
+
+  let isDragging = false;
+  let startX;
+  let scrollLeft;
+
+  strip.addEventListener('mousedown', e => {
+    isDragging = true;
+    startX = e.pageX - strip.offsetLeft;
+    scrollLeft = strip.scrollLeft;
+  });
+  strip.addEventListener('mouseleave', () => { isDragging = false; });
+  strip.addEventListener('mouseup',    () => { isDragging = false; });
+  strip.addEventListener('mousemove',  e => {
+    if (!isDragging) return;
+    e.preventDefault();
+    strip.scrollLeft = scrollLeft - (e.pageX - strip.offsetLeft - startX);
+  });
 }
