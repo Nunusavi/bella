@@ -667,3 +667,32 @@ footer {
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-brand { grid-column: 1 / -1; }
 }
+
+/* ===========================
+   Responsive Adjustments
+   =========================== */
+
+/* Prevent horizontal overflow */
+body { overflow-x: hidden; }
+
+/* Ensure gallery strip doesn't create page-level horizontal scroll */
+#gallery { overflow: hidden; }
+.gallery-strip { width: 100%; }
+
+@media (max-width: 767px) {
+  .section-title {
+    margin-bottom: 36px;
+  }
+  .hero-content h1 {
+    font-size: clamp(40px, 11vw, 64px);
+  }
+  .hero-cta {
+    margin-top: 32px;
+  }
+  #features {
+    padding-block: 64px;
+  }
+  .footer-grid {
+    gap: 32px;
+  }
+}
