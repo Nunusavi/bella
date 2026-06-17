@@ -1,1 +1,123 @@
-const BELLA_CONFIG = {};
+const BELLA_CONFIG = {
+  hero: {
+    headline: "We train",
+    disciplines: [
+      "Cinematographers.",
+      "Directors.",
+      "Storytellers.",
+      "Designers.",
+      "Editors."
+    ],
+    backgroundImage: "images/204A9452 (2).JPG",
+    ctaText: "Explore Our Programs",
+    ctaLink: "#courses"
+  },
+  about: {
+    pullQuote: "Craft is the foundation. Vision is the goal.",
+    body: [
+      "Bella Training Center was founded on a single belief: that creative skill, when taught with intention, changes lives. We offer intensive, hands-on training across the full spectrum of visual arts and media production.",
+      "Our programs are built for students who are serious about their craft — whether you're picking up a camera for the first time or refining a body of work already in progress."
+    ]
+  },
+  courses: [
+    {
+      name: "Cinematography",
+      tagline: "Frame the world with intention.",
+      description: "Master lighting, composition, and camera movement to tell stories that move audiences.",
+      image: "images/204A9452 (2).JPG"
+    },
+    {
+      name: "Directing",
+      tagline: "Lead the vision, guide the story.",
+      description: "Develop your directorial voice — from script breakdown to managing cast and crew on set.",
+      image: "images/204A9510 (2).JPG"
+    },
+    {
+      name: "Scriptwriting",
+      tagline: "Every great film begins with a page.",
+      description: "Learn dramatic structure, dialogue, and the craft of writing screenplays that get made.",
+      image: "images/204A9527 (2).JPG"
+    },
+    {
+      name: "Creative Writing",
+      tagline: "Words that outlast their moment.",
+      description: "Develop your literary voice through short fiction, essays, and long-form narrative projects.",
+      image: "images/204A9536 (2).JPG"
+    },
+    {
+      name: "Video Editing",
+      tagline: "The edit is where the story lives.",
+      description: "Cut, pace, and shape raw footage into films that hold attention and carry emotion.",
+      image: "images/204A9452 (2).JPG"
+    },
+    {
+      name: "Photo Editing",
+      tagline: "Post-production is part of the art.",
+      description: "Master colour grading, retouching, and compositing techniques used in professional photo work.",
+      image: "images/204A9510 (2).JPG"
+    },
+    {
+      name: "Graphic Design",
+      tagline: "Design with purpose and precision.",
+      description: "Build a versatile design practice across branding, layout, typography, and visual identity.",
+      image: "images/204A9527 (2).JPG"
+    },
+    {
+      name: "Digital Marketing",
+      tagline: "Make your work reach the right people.",
+      description: "Learn strategy, content creation, analytics, and campaign management for the digital landscape.",
+      image: "images/204A9536 (2).JPG"
+    },
+    {
+      name: "Computer Skills",
+      tagline: "The tools behind every creative field.",
+      description: "Build the technical foundation that powers modern creative work — from file management to software fluency.",
+      image: "images/204A9452 (2).JPG"
+    }
+  ],
+  features: [
+    {
+      icon: "camera",
+      label: "Industry Mentors",
+      text: "Learn from working professionals in film, design, and media production."
+    },
+    {
+      icon: "pen",
+      label: "Hands-On Projects",
+      text: "Every course is built around real work, not lectures and theory alone."
+    },
+    {
+      icon: "users",
+      label: "Small Class Sizes",
+      text: "Focused attention and meaningful feedback in every session."
+    },
+    {
+      icon: "chart",
+      label: "Career Support",
+      text: "Portfolio reviews, job preparation, and industry connections included."
+    }
+  ],
+  ads: {
+    enabled: false,
+    text: "Now enrolling — September 2026 cohort.",
+    label: "Reserve Your Spot",
+    link: "#contact"
+  },
+  cta: {
+    headline: "Your story starts here.",
+    subline: "Join the next generation of creative professionals at Bella Training Center.",
+    buttonText: "Enroll Now",
+    buttonLink: "#contact"
+  },
+  contact: {
+    phone: "+1 (000) 000-0000",
+    email: "info@bellatrainingcenter.com",
+    address: "123 Creative Avenue, Addis Ababa"
+  },
+  social: {
+    instagram: "",
+    facebook: "",
+    youtube: "",
+    tiktok: ""
+  }
+};
