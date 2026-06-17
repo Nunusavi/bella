@@ -1,7 +1,20 @@
 document.addEventListener('DOMContentLoaded', () => {
+  populateAbout();
   initNav();
   initHero();
 });
+
+function populateAbout() {
+  const quoteEl = document.querySelector('.about-quote');
+  if (quoteEl) quoteEl.textContent = BELLA_CONFIG.about.pullQuote;
+
+  const bodyEl = document.querySelector('.about-body');
+  if (bodyEl) {
+    bodyEl.innerHTML = BELLA_CONFIG.about.body
+      .map(p => `<p>${p}</p>`)
+      .join('');
+  }
+}
 
 function initNav() {
   const nav       = document.getElementById('nav');
