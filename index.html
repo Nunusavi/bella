@@ -11,7 +11,160 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <p style="color:#F0EDE6; padding:40px; font-family:sans-serif;">Scaffold OK</p>
+
+  <!-- Navigation -->
+  <nav id="nav" role="navigation" aria-label="Main navigation">
+    <a href="#" class="nav-logo">
+      <img src="images/Artboard 4@4x.png" alt="Bella Training Center">
+    </a>
+    <ul class="nav-links">
+      <li><a href="#courses">Programs</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#gallery">Gallery</a></li>
+      <li><a href="#enroll">Enroll</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <button class="nav-hamburger" aria-label="Open navigation menu" aria-expanded="false">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <!-- Mobile Overlay Menu -->
+  <div class="nav-overlay" role="dialog" aria-modal="true" aria-label="Navigation menu">
+    <button class="nav-overlay-close" aria-label="Close navigation menu">&#10005;</button>
+    <a href="#courses">Programs</a>
+    <a href="#about">About</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#enroll">Enroll</a>
+    <a href="#contact">Contact</a>
+  </div>
+
+  <main>
+
+    <!-- Hero -->
+    <section id="hero" aria-label="Hero">
+      <div class="hero-bg" role="img" aria-label="Bella Training Center visual arts students"></div>
+      <div class="container hero-content">
+        <h1>
+          <span class="hero-headline">We train</span>
+          <span class="hero-discipline" aria-live="polite"></span>
+        </h1>
+        <a href="#courses" class="hero-cta"></a>
+      </div>
+      <div class="hero-scroll" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <path d="M12 5v14M5 12l7 7 7-7"/>
+        </svg>
+        Scroll
+      </div>
+    </section>
+
+    <!-- About -->
+    <section id="about" aria-label="About Bella Training Center">
+      <div class="container">
+        <div class="about-grid fade-in">
+          <blockquote class="about-quote"></blockquote>
+          <div class="about-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Courses -->
+    <section id="courses" aria-label="Our programs">
+      <div class="container">
+        <span class="section-label">Our Programs</span>
+        <h2 class="section-title fade-in">Built for makers.<br>Taught by professionals.</h2>
+        <div class="courses-grid" role="list"></div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features" aria-label="Why choose Bella">
+      <div class="container">
+        <span class="section-label">Why Bella</span>
+        <h2 class="section-title fade-in">More than a course.<br>A complete creative education.</h2>
+        <div class="features-grid"></div>
+      </div>
+    </section>
+
+    <!-- Gallery -->
+    <section id="gallery" aria-label="Student work gallery">
+      <div class="container fade-in">
+        <span class="section-label">Student Work</span>
+        <h2 class="section-title">The work speaks<br>for itself.</h2>
+      </div>
+      <div class="gallery-strip" role="list" aria-label="Student work photos">
+        <figure role="listitem">
+          <img src="images/204A9452 (2).JPG" alt="Bella Training Center student work — cinematography" loading="lazy">
+        </figure>
+        <figure role="listitem">
+          <img src="images/204A9510 (2).JPG" alt="Bella Training Center student work — directing" loading="lazy">
+        </figure>
+        <figure role="listitem">
+          <img src="images/204A9527 (2).JPG" alt="Bella Training Center student work — design" loading="lazy">
+        </figure>
+        <figure role="listitem">
+          <img src="images/204A9536 (2).JPG" alt="Bella Training Center student work — photography" loading="lazy">
+        </figure>
+      </div>
+    </section>
+
+    <!-- Ads Banner — populated by JS if config.ads.enabled is true -->
+    <div id="ads-banner"></div>
+
+    <!-- CTA / Enroll -->
+    <section id="enroll" aria-label="Enrollment" class="fade-in">
+      <div class="container">
+        <h2></h2>
+        <p></p>
+        <a href="#" class="enroll-btn"></a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer id="contact" aria-label="Footer">
+    <div class="container">
+      <div class="footer-grid">
+
+        <div class="footer-brand">
+          <a href="#" class="footer-logo">
+            <img src="images/Artboard 4@4x.png" alt="Bella Training Center">
+          </a>
+          <p class="footer-tagline">Visual Arts Training Center</p>
+        </div>
+
+        <nav class="footer-nav" aria-label="Footer navigation">
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="#courses">Programs</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#gallery">Gallery</a></li>
+            <li><a href="#enroll">Enroll</a></li>
+            <li><a href="#contact">Contact</a></li>
+          </ul>
+        </nav>
+
+        <div class="footer-contact">
+          <h4>Contact</h4>
+          <address>
+            <a href="#" data-contact="phone"></a>
+            <a href="#" data-contact="email"></a>
+            <span data-contact="address"></span>
+          </address>
+          <div class="footer-social" aria-label="Social media links"></div>
+        </div>
+
+      </div>
+      <p class="footer-bottom">
+        &copy; <span id="footer-year"></span> Bella Training Center. All rights reserved.
+      </p>
+    </div>
+  </footer>
+
   <script src="config.js"></script>
   <script src="main.js"></script>
 </body>
