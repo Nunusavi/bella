@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', () => {
   populateAbout();
+  populateCourses();
   initNav();
   initHero();
 });
@@ -14,6 +15,28 @@ function populateAbout() {
       .map(p => `<p>${p}</p>`)
       .join('');
   }
+}
+
+function populateCourses() {
+  const grid = document.querySelector('.courses-grid');
+  if (!grid) return;
+
+  grid.innerHTML = BELLA_CONFIG.courses.map(course => `
+    <article class="course-card fade-in" role="listitem">
+      <figure>
+        <img src="${course.image}" alt="${course.name} course at Bella Training Center" loading="lazy">
+      </figure>
+      <div class="card-base">
+        <h3>${course.name}</h3>
+        <span class="card-tagline">${course.tagline}</span>
+      </div>
+      <div class="card-overlay" aria-hidden="true">
+        <h3>${course.name}</h3>
+        <p>${course.description}</p>
+        <span class="card-link">Learn More &#8594;</span>
+      </div>
+    </article>
+  `).join('');
 }
 
 function initNav() {
