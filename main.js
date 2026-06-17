@@ -2,6 +2,9 @@ document.addEventListener('DOMContentLoaded', () => {
   populateAbout();
   populateCourses();
   populateFeatures();
+  populateAds();
+  populateCTA();
+  populateFooter();
   initNav();
   initHero();
   initGallery();
@@ -41,6 +44,13 @@ function populateCourses() {
   `).join('');
 }
 
+const SOCIAL_ICONS = {
+  instagram: { label: 'Instagram', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>` },
+  facebook:  { label: 'Facebook',  svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>` },
+  youtube:   { label: 'YouTube',   svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>` },
+  tiktok:    { label: 'TikTok',    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` }
+};
+
 const FEATURE_ICONS = {
   camera: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
   pen:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
@@ -61,6 +71,64 @@ function populateFeatures() {
       </div>
     </div>
   `).join('');
+}
+
+function populateAds() {
+  const banner = document.getElementById('ads-banner');
+  if (!banner) return;
+
+  if (!BELLA_CONFIG.ads.enabled) {
+    banner.style.display = 'none';
+    return;
+  }
+
+  banner.innerHTML = `
+    <div class="container">
+      <div class="ads-inner">
+        <span class="ads-text">${BELLA_CONFIG.ads.text}</span>
+        <a href="${BELLA_CONFIG.ads.link}" class="ads-btn">${BELLA_CONFIG.ads.label}</a>
+      </div>
+    </div>
+  `;
+}
+
+function populateCTA() {
+  const section = document.getElementById('enroll');
+  if (!section) return;
+  const c = BELLA_CONFIG.cta;
+  const h2  = section.querySelector('h2');
+  const p   = section.querySelector('p');
+  const btn = section.querySelector('.enroll-btn');
+  if (h2)  h2.textContent  = c.headline;
+  if (p)   p.textContent   = c.subline;
+  if (btn) { btn.textContent = c.buttonText; btn.href = c.buttonLink; }
+}
+
+function populateFooter() {
+  const c = BELLA_CONFIG.contact;
+  const s = BELLA_CONFIG.social;
+
+  const phoneEl   = document.querySelector('[data-contact="phone"]');
+  const emailEl   = document.querySelector('[data-contact="email"]');
+  const addressEl = document.querySelector('[data-contact="address"]');
+
+  if (phoneEl)   { phoneEl.href = `tel:${c.phone}`; phoneEl.textContent = c.phone; }
+  if (emailEl)   { emailEl.href = `mailto:${c.email}`; emailEl.textContent = c.email; }
+  if (addressEl) addressEl.textContent = c.address;
+
+  const socialContainer = document.querySelector('.footer-social');
+  if (socialContainer) {
+    socialContainer.innerHTML = Object.entries(s)
+      .filter(([, url]) => url)
+      .map(([key, url]) => `
+        <a href="${url}" target="_blank" rel="noopener noreferrer" aria-label="${SOCIAL_ICONS[key].label}">
+          ${SOCIAL_ICONS[key].svg}
+        </a>
+      `).join('');
+  }
+
+  const yearEl = document.getElementById('footer-year');
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 }
 
 function initNav() {

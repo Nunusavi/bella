@@ -511,3 +511,159 @@ h3 { font-size: clamp(20px, 2.5vw, 26px); }
     height: 200px;
   }
 }
+
+/* ===========================
+   Ads Banner
+   =========================== */
+#ads-banner {
+  border-top: 1px solid var(--color-accent);
+  border-bottom: 1px solid var(--color-accent);
+}
+.ads-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding-block: 32px;
+}
+.ads-text {
+  font-family: var(--font-display);
+  font-size: clamp(18px, 2.5vw, 26px);
+  color: var(--color-text);
+}
+.ads-btn {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 12px 28px;
+  border: 1px solid var(--color-accent);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.ads-btn:hover {
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+@media (max-width: 767px) {
+  .ads-inner { flex-direction: column; align-items: flex-start; }
+}
+
+/* ===========================
+   CTA / Enroll
+   =========================== */
+#enroll {
+  padding-block: var(--section-padding);
+  text-align: center;
+  background: var(--color-surface);
+}
+#enroll h2 { margin-bottom: 16px; }
+#enroll > .container > p {
+  color: var(--color-text-muted);
+  max-width: 480px;
+  margin-inline: auto;
+  margin-bottom: 40px;
+}
+.enroll-btn {
+  display: inline-block;
+  padding: 16px 52px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transition: opacity 0.3s ease;
+}
+.enroll-btn:hover { opacity: 0.82; }
+
+/* ===========================
+   Footer
+   =========================== */
+footer {
+  padding-block: 64px 40px;
+  border-top: 1px solid var(--color-surface-2);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  gap: 60px;
+  margin-bottom: 48px;
+}
+
+.footer-logo img {
+  height: 32px;
+  mix-blend-mode: screen;
+  margin-bottom: 12px;
+}
+.footer-tagline {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-muted);
+  letter-spacing: 0.06em;
+}
+
+.footer-nav h4,
+.footer-contact h4 {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  margin-bottom: 20px;
+}
+
+.footer-nav ul { display: flex; flex-direction: column; gap: 12px; }
+.footer-nav a {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  transition: color 0.2s;
+}
+.footer-nav a:hover { color: var(--color-text); }
+
+.footer-contact address {
+  font-style: normal;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.footer-contact address a,
+.footer-contact address span {
+  font-size: 14px;
+  color: var(--color-text-muted);
+  transition: color 0.2s;
+}
+.footer-contact address a:hover { color: var(--color-text); }
+
+.footer-social {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+}
+.footer-social a {
+  color: var(--color-text-muted);
+  transition: color 0.2s;
+  line-height: 0;
+}
+.footer-social a:hover { color: var(--color-accent); }
+.footer-social svg { width: 18px; height: 18px; }
+
+.footer-bottom {
+  padding-top: 24px;
+  border-top: 1px solid var(--color-surface-2);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+@media (max-width: 767px) {
+  .footer-grid { grid-template-columns: 1fr; gap: 40px; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
+}
