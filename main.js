@@ -8,6 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initNav();
   initHero();
   initGallery();
+  initScrollObserver(); // must be last — observes elements created by populate functions
 });
 
 function populateAbout() {
@@ -210,4 +211,17 @@ function initGallery() {
     e.preventDefault();
     strip.scrollLeft = scrollLeft - (e.pageX - strip.offsetLeft - startX);
   });
+}
+
+function initScrollObserver() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.15 });
+
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
 }
