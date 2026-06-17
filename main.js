@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   populateAbout();
   populateCourses();
+  populateFeatures();
   initNav();
   initHero();
 });
@@ -36,6 +37,28 @@ function populateCourses() {
         <span class="card-link">Learn More &#8594;</span>
       </div>
     </article>
+  `).join('');
+}
+
+const FEATURE_ICONS = {
+  camera: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
+  pen:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
+  users:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  chart:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`
+};
+
+function populateFeatures() {
+  const grid = document.querySelector('.features-grid');
+  if (!grid) return;
+
+  grid.innerHTML = BELLA_CONFIG.features.map(f => `
+    <div class="feature-item fade-in">
+      <div class="feature-icon">${FEATURE_ICONS[f.icon] || FEATURE_ICONS.chart}</div>
+      <div>
+        <h3>${f.label}</h3>
+        <p>${f.text}</p>
+      </div>
+    </div>
   `).join('');
 }
 
