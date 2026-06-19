@@ -7,9 +7,21 @@ document.addEventListener('DOMContentLoaded', () => {
   populateFooter();
   initNav();
   initHero();
+  initImageLoading();
+  initEnrollForm();
   initGallery();
   initScrollObserver(); // must be last — observes elements created by populate functions
 });
+
+// Route image through PHP optimisation proxy when available.
+// Falls back to original path on file:// (no PHP server) automatically.
+// w = target width px, q = quality 10-95.
+function imgUrl(src, w, q = 80) {
+  if (!src) return '';
+  // file:// means no PHP server — return original path so images still load
+  if (location.protocol === 'file:') return src;
+  return `img.php?src=${encodeURIComponent(src)}&w=${w}&q=${q}`;
+}
 
 function populateAbout() {
   const quoteEl = document.querySelector('.about-quote');
@@ -29,8 +41,8 @@ function populateCourses() {
 
   grid.innerHTML = BELLA_CONFIG.courses.map(course => `
     <article class="course-card fade-in" role="listitem">
-      <figure>
-        <img src="${course.image}" alt="${course.name} course at Bella Training Center" loading="lazy">
+      <figure class="img-wrap img-loading">
+        <img src="${imgUrl(course.image, 600, 78)}" alt="${course.name} course at Bella Training Center" loading="lazy" decoding="async">
       </figure>
       <div class="card-base">
         <h3>${course.name}</h3>
@@ -94,15 +106,11 @@ function populateAds() {
 }
 
 function populateCTA() {
-  const section = document.getElementById('enroll');
-  if (!section) return;
-  const c = BELLA_CONFIG.cta;
-  const h2  = section.querySelector('h2');
-  const p   = section.querySelector('p');
-  const btn = section.querySelector('.enroll-btn');
-  if (h2)  h2.textContent  = c.headline;
-  if (p)   p.textContent   = c.subline;
-  if (btn) { btn.textContent = c.buttonText; btn.href = c.buttonLink; }
+  const c  = BELLA_CONFIG.cta;
+  const h2 = document.querySelector('.enroll-headline');
+  const p  = document.querySelector('.enroll-subline');
+  if (h2) h2.textContent = c.headline;
+  if (p)  p.textContent  = c.subline;
 }
 
 function populateFooter() {
@@ -163,32 +171,311 @@ function initNav() {
 }
 
 function initHero() {
-  const heroBg = document.querySelector('.hero-bg');
-  if (heroBg) {
-    heroBg.style.backgroundImage = `url('${BELLA_CONFIG.hero.backgroundImage}')`;
+  const cfg = BELLA_CONFIG.hero;
+  const panels = cfg.panels || [];
+
+  // Preload first slide image early (LCP candidate)
+  const firstImgSrc = panels.find(p => p.image)?.image;
+  if (firstImgSrc) {
+    const preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'image';
+    preload.href = firstImgSrc;
+    document.head.appendChild(preload);
   }
+
+  // Build crossfading background slides, one per panel image
+  const slidesEl = document.querySelector('.hero-bg-slides');
+  if (slidesEl && panels.length) {
+    slidesEl.innerHTML = panels
+      .filter(p => p.image)
+      .map(p => `<div class="hero-bg-slide" data-src="${imgUrl(p.image, 1600, 78)}" role="img" aria-label="${p.alt || ''}"></div>`)
+      .join('');
+
+    const ensureActiveSlide = () => {
+      if (slidesEl.querySelector('.hero-bg-slide.active')) return;
+      const firstLoaded = slidesEl.querySelector('.hero-bg-slide:not([data-src])');
+      if (firstLoaded) firstLoaded.classList.add('active');
+    };
+
+    // Load each slide: first immediately, rest staggered to avoid bandwidth spike
+    slidesEl.querySelectorAll('.hero-bg-slide[data-src]').forEach((el, i) => {
+      const src = el.dataset.src;
+
+      const doLoad = () => {
+        const tempImg = new Image();
+        tempImg.onload = () => {
+          el.style.backgroundImage = `url('${src}')`;
+          el.removeAttribute('data-src');
+          ensureActiveSlide();
+        };
+        tempImg.onerror = () => {
+          // Drop this slide from rotation entirely
+          el.remove();
+          ensureActiveSlide();
+        };
+        tempImg.src = src;
+      };
+
+      i === 0 ? doLoad() : setTimeout(doLoad, i * 250);
+    });
+
+    // Auto-advance crossfade; skipped for users who prefer reduced motion
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!prefersReducedMotion) {
+      let current = 0;
+      setInterval(() => {
+        const loaded = Array.from(slidesEl.querySelectorAll('.hero-bg-slide:not([data-src])'));
+        if (loaded.length < 2) return;
+        current = current % loaded.length;
+        loaded[current].classList.remove('active');
+        current = (current + 1) % loaded.length;
+        loaded[current].classList.add('active');
+      }, 6000);
+    }
+  }
+
+  // Tagline (slogan) and CTA
+  const taglineEl = document.querySelector('.hero-tagline');
+  if (taglineEl) taglineEl.textContent = cfg.slogan || cfg.headline;
 
   const ctaEl = document.querySelector('.hero-cta');
-  if (ctaEl) {
-    ctaEl.textContent = BELLA_CONFIG.hero.ctaText;
-    ctaEl.href = BELLA_CONFIG.hero.ctaLink;
-  }
+  if (ctaEl) { ctaEl.textContent = cfg.ctaText; ctaEl.href = cfg.ctaLink; }
 
+  // Cycling discipline text
   const disciplineEl = document.querySelector('.hero-discipline');
   if (!disciplineEl) return;
 
-  const disciplines = BELLA_CONFIG.hero.disciplines;
+  const disciplines = cfg.disciplines;
   let index = 0;
-  disciplineEl.textContent = disciplines[0];
+
+  const word = document.createElement('span');
+  word.className = 'hero-discipline-word';
+  word.textContent = disciplines[0];
+  disciplineEl.appendChild(word);
 
   setInterval(() => {
-    disciplineEl.classList.add('fading');
+    word.classList.add('fading');
     setTimeout(() => {
       index = (index + 1) % disciplines.length;
-      disciplineEl.textContent = disciplines[index];
-      disciplineEl.classList.remove('fading');
+      word.textContent = disciplines[index];
+      word.classList.remove('fading');
     }, 300);
   }, 2500);
+}
+
+function initEnrollForm() {
+  // Populate course select from config
+  const courseSelect = document.getElementById('f-course');
+  if (courseSelect) {
+    BELLA_CONFIG.courses.forEach(course => {
+      const opt = document.createElement('option');
+      opt.value = course.name;
+      opt.textContent = course.name;
+      courseSelect.appendChild(opt);
+    });
+  }
+
+  // ---- Captcha ----
+  const canvas     = document.getElementById('captcha-canvas');
+  const refreshBtn = document.getElementById('captcha-refresh');
+
+  function loadCaptcha() {
+    fetch('captcha.php?action=new')
+      .then(r => r.json())
+      .then(d => { if (canvas) renderCaptcha(canvas, d.a, d.b); })
+      .catch(() => { if (canvas) renderCaptchaFallback(canvas); });
+  }
+
+  function renderCaptcha(cvs, a, b) {
+    const ctx = cvs.getContext('2d');
+    const W = cvs.width;
+    const H = cvs.height;
+
+    ctx.clearRect(0, 0, W, H);
+
+    // Background
+    ctx.fillStyle = '#0D0D0D';
+    ctx.fillRect(0, 0, W, H);
+
+    // Noise dots
+    for (let i = 0; i < 55; i++) {
+      ctx.fillStyle = `rgba(212,135,58,${Math.random() * 0.12})`;
+      ctx.beginPath();
+      ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 1.8 + 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Curved interference lines
+    for (let i = 0; i < 3; i++) {
+      const y0 = 10 + Math.random() * (H - 20);
+      ctx.strokeStyle = `rgba(212,135,58,${0.06 + Math.random() * 0.07})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, y0);
+      ctx.bezierCurveTo(
+        W * 0.3, y0 + (Math.random() - 0.5) * 22,
+        W * 0.7, y0 + (Math.random() - 0.5) * 22,
+        W, 10 + Math.random() * (H - 20)
+      );
+      ctx.stroke();
+    }
+
+    // Characters with per-char wave + slight rotation
+    const chars = `${a}  +  ${b}  =  ?`.split('');
+    const totalW = chars.length * 13;
+    let x = (W - totalW) / 2 + 6;
+
+    ctx.textBaseline = 'middle';
+
+    chars.forEach((char, i) => {
+      const y = H / 2 + Math.sin(i * 1.05 + 0.4) * 5;
+      const angle = (Math.random() - 0.5) * 0.22;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      ctx.font = `600 19px "DM Mono", monospace`;
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.fillText(char, 1, 1);
+      ctx.fillStyle = i % 3 === 0 ? '#D4873A' : i % 3 === 1 ? '#C8A96E' : '#E09848';
+      ctx.fillText(char, 0, 0);
+      ctx.restore();
+      x += 13;
+    });
+
+    // Border
+    ctx.strokeStyle = 'rgba(212,135,58,0.14)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+  }
+
+  function renderCaptchaFallback(cvs) {
+    const ctx = cvs.getContext('2d');
+    ctx.fillStyle = '#161616';
+    ctx.fillRect(0, 0, cvs.width, cvs.height);
+    ctx.font = '11px "DM Mono", monospace';
+    ctx.fillStyle = '#8A8580';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Click ↻ to load challenge', cvs.width / 2, cvs.height / 2);
+  }
+
+  if (canvas) loadCaptcha();
+
+  refreshBtn?.addEventListener('click', () => {
+    const captchaInput = document.getElementById('f-captcha');
+    if (captchaInput) captchaInput.value = '';
+    loadCaptcha();
+  });
+
+  // ---- Form submission ----
+  const form = document.getElementById('enroll-form');
+  if (!form) return;
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!validateEnrollForm(form)) return;
+
+    const submitBtn = document.getElementById('enroll-submit');
+    const feedback  = form.querySelector('.form-feedback');
+
+    submitBtn.disabled = true;
+    submitBtn.classList.add('loading');
+    feedback.className = 'form-feedback';
+    feedback.textContent = '';
+
+    try {
+      const res  = await fetch('save.php', { method: 'POST', body: new FormData(form) });
+      const data = await res.json();
+
+      if (data.success) {
+        feedback.className = 'form-feedback success';
+        feedback.textContent = data.message || 'Registration received! We will be in touch soon.';
+        form.reset();
+        loadCaptcha();
+      } else {
+        feedback.className = 'form-feedback error';
+        feedback.textContent = data.error || 'Something went wrong. Please try again.';
+        if ((data.error || '').toLowerCase().includes('captcha')) {
+          loadCaptcha();
+          const ci = document.getElementById('f-captcha');
+          if (ci) ci.value = '';
+        }
+      }
+    } catch {
+      feedback.className = 'form-feedback error';
+      feedback.textContent = 'Network error. Please check your connection and try again.';
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove('loading');
+      feedback.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+}
+
+function validateEnrollForm(form) {
+  let valid = true;
+
+  form.querySelectorAll('.form-error').forEach(el => { el.textContent = ''; });
+  form.querySelectorAll('.has-error').forEach(el => el.classList.remove('has-error'));
+
+  function err(id, msg) {
+    const input = form.querySelector(`#${id}`);
+    const errEl = input?.nextElementSibling;
+    input?.classList.add('has-error');
+    if (errEl?.classList.contains('form-error')) errEl.textContent = msg;
+    if (valid) input?.focus();
+    valid = false;
+  }
+
+  const name    = form.querySelector('#f-name');
+  const email   = form.querySelector('#f-email');
+  const phone   = form.querySelector('#f-phone');
+  const course  = form.querySelector('#f-course');
+  const captcha = form.querySelector('#f-captcha');
+
+  if (!name?.value.trim())    err('f-name',    'Please enter your full name.');
+  if (!phone?.value.trim())   err('f-phone',   'Please enter your phone number.');
+  if (!course?.value)         err('f-course',  'Please select a program.');
+  if (!email?.value.trim())   err('f-email',   'Please enter your email address.');
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))
+                              err('f-email',   'Please enter a valid email address.');
+  if (!captcha?.value.trim()) err('f-captcha', 'Please solve the captcha challenge.');
+  else if (!/^\d+$/.test(captcha.value.trim()))
+                              err('f-captcha', 'The answer must be a number.');
+
+  return valid;
+}
+
+function initImageLoading() {
+  document.querySelectorAll('.img-wrap img').forEach(img => {
+    const wrap = img.closest('.img-wrap');
+    if (!wrap) return;
+
+    // Image already settled (cached or instant load)
+    if (img.complete) {
+      if (img.naturalWidth === 0) {
+        setImgError(wrap);
+      } else {
+        wrap.classList.remove('img-loading');
+        wrap.classList.add('img-loaded');
+      }
+      return;
+    }
+
+    img.addEventListener('load',  () => {
+      wrap.classList.remove('img-loading');
+      wrap.classList.add('img-loaded');
+    }, { once: true });
+
+    img.addEventListener('error', () => setImgError(wrap), { once: true });
+  });
+}
+
+function setImgError(wrap) {
+  if (!wrap) return;
+  wrap.classList.remove('img-loading');
+  wrap.classList.add('img-error');
 }
 
 function initGallery() {

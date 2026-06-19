@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bella — Hero Showcase</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Inter:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+
+    /* ─── Tokens ─── */
+    :root {
+      --bg:      #0D0D0D;
+      --surface: #161616;
+      --text:    #F0EDE6;
+      --muted:   #8A8580;
+      --accent:  #D4873A;
+      --serif:   'Cormorant Garamond', Georgia, serif;
+      --sans:    'Inter', system-ui, sans-serif;
+      --mono:    'DM Mono', monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { background: var(--bg); color: var(--text); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    img { display: block; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ─── Showcase Nav ─── */
+    .showcase-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 999;
+      height: 48px;
+      background: rgba(13,13,13,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(212,135,58,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-inline: clamp(20px, 4vw, 48px);
+    }
+    .showcase-nav > span {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .showcase-nav-links {
+      display: flex;
+      gap: 28px;
+    }
+    .showcase-nav-links a {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: color 0.2s;
+    }
+    .showcase-nav-links a:hover { color: var(--text); }
+
+    /* ─── Section labels ─── */
+    .hero-label {
+      position: absolute;
+      top: 64px;
+      left: clamp(20px, 4vw, 60px);
+      z-index: 10;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .hero-label::after {
+      content: '';
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: var(--accent);
+      opacity: 0.5;
+    }
+
+    /* ─── Shared button styles ─── */
+    .btn-outline {
+      display: inline-block;
+      padding: 13px 32px;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: background 0.3s, color 0.3s;
+      cursor: pointer;
+    }
+    .btn-outline:hover { background: var(--accent); color: var(--bg); }
+    .btn-filled {
+      display: inline-block;
+      padding: 14px 36px;
+      background: var(--accent);
+      color: var(--bg);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: opacity 0.3s;
+      cursor: pointer;
+    }
+    .btn-filled:hover { opacity: 0.82; }
+
+    /* ─── Cycling word animation ─── */
+    .cycle-wrap {
+      position: relative;
+      display: block;
+      height: 1.1em;
+      overflow: hidden;
+    }
+    .cycle-word {
+      position: absolute;
+      top: 0; left: 0;
+      opacity: 0;
+      animation: cycleIn 12.5s infinite;
+    }
+    .cycle-word:nth-child(1) { animation-delay: 0s; }
+    .cycle-word:nth-child(2) { animation-delay: 2.5s; }
+    .cycle-word:nth-child(3) { animation-delay: 5s; }
+    .cycle-word:nth-child(4) { animation-delay: 7.5s; }
+    .cycle-word:nth-child(5) { animation-delay: 10s; }
+    @keyframes cycleIn {
+      0%    { opacity: 0; transform: translateY(6px); }
+      4%    { opacity: 1; transform: translateY(0); }
+      18%   { opacity: 1; transform: translateY(0); }
+      22%   { opacity: 0; transform: translateY(-6px); }
+      100%  { opacity: 0; }
+    }
+
+    /* ══════════════════════════════════════
+       HERO 1 — FILM TITLE CARD
+    ══════════════════════════════════════ */
+    #hero-1 {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      text-align: center;
+    }
+    .h1-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('images/204A9452 (2).JPG');
+      background-size: cover;
+      background-position: center;
+    }
+    .h1-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center,
+        rgba(13,13,13,0.4) 0%,
+        rgba(13,13,13,0.75) 50%,
+        rgba(13,13,13,0.97) 100%
+      );
+    }
+    .h1-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .h1-overline {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 28px;
+    }
+    .h1-wordmark {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(72px, 14vw, 180px);
+      letter-spacing: 0.25em;
+      line-height: 1;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+    .h1-rule {
+      width: 120px;
+      height: 1px;
+      background: var(--accent);
+      margin: 28px auto;
+    }
+    .h1-tagline {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .h1-discipline {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(20px, 2.5vw, 28px);
+      color: var(--accent);
+      height: 1.2em;
+    }
+    .h1-discipline .cycle-word { left: 50%; transform: translateX(-50%); }
+    @keyframes cycleIn1 {
+      0%    { opacity: 0; transform: translate(-50%, 6px); }
+      4%    { opacity: 1; transform: translate(-50%, 0); }
+      18%   { opacity: 1; transform: translate(-50%, 0); }
+      22%   { opacity: 0; transform: translate(-50%, -6px); }
+      100%  { opacity: 0; }
+    }
+    .h1-discipline .cycle-word { animation-name: cycleIn1; }
+    .h1-scroll {
+      position: absolute;
+      bottom: 32px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .h1-scroll::before {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, transparent, var(--accent));
+      animation: scrollLine 2s ease-in-out infinite;
+    }
+    @keyframes scrollLine {
+      0%, 100% { opacity: 0.3; transform: scaleY(1); }
+      50% { opacity: 1; transform: scaleY(1.2); }
+    }
+
+
+    /* ══════════════════════════════════════
+       HERO 2 — SPLIT SCREEN EDITORIAL
+    ══════════════════════════════════════ */
+    #hero-2 {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      display: grid;
+      grid-template-columns: 55fr 45fr;
+      overflow: hidden;
+    }
+    .h2-left {
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px clamp(32px, 5vw, 80px);
+      position: relative;
+      z-index: 1;
+    }
+    .h2-overline {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .h2-overline::before {
+      content: '';
+      display: block;
+      width: 32px;
+      height: 1px;
+      background: var(--accent);
+    }
+    .h2-headline {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(44px, 5vw, 80px);
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      margin-bottom: 28px;
+    }
+    .h2-headline em {
+      display: block;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--accent);
+    }
+    .h2-body {
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--muted);
+      max-width: 380px;
+      margin-bottom: 40px;
+    }
+    .h2-actions {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .h2-secondary {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      transition: color 0.2s;
+    }
+    .h2-secondary:hover { color: var(--text); }
+    .h2-divider {
+      position: absolute;
+      right: 0; top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--accent) 30%, var(--accent) 70%, transparent);
+      opacity: 0.5;
+      z-index: 2;
+    }
+    .h2-right {
+      position: relative;
+      overflow: hidden;
+    }
+    .h2-right img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .h2-right::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to right, rgba(13,13,13,0.4), transparent 40%);
+    }
+    .h2-counter {
+      position: absolute;
+      bottom: 32px;
+      right: 32px;
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: rgba(240,237,230,0.4);
+      z-index: 3;
+    }
+
+
+    /* ══════════════════════════════════════
+       HERO 3 — CINEMATIC BOTTOM ANCHOR
+    ══════════════════════════════════════ */
+    #hero-3 {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+    }
+    .h3-bg {
+      position: absolute;
+      inset: 0;
+      background-image: url('images/204A9527 (2).JPG');
+      background-size: cover;
+      background-position: center 30%;
+    }
+    .h3-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(13,13,13,0.98) 0%,
+        rgba(13,13,13,0.7) 35%,
+        rgba(13,13,13,0.1) 65%,
+        rgba(13,13,13,0.2) 100%
+      );
+    }
+    .h3-content {
+      position: absolute;
+      bottom: 80px;
+      left: clamp(32px, 6vw, 100px);
+      right: clamp(32px, 6vw, 100px);
+      z-index: 1;
+    }
+    .h3-rule {
+      width: 48px;
+      height: 1px;
+      background: var(--accent);
+      margin-bottom: 24px;
+    }
+    .h3-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+    .h3-headline {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(48px, 6vw, 88px);
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      max-width: 700px;
+    }
+    .h3-discipline-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .h3-discipline-text {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(16px, 2vw, 22px);
+      color: var(--muted);
+    }
+    .h3-sep { color: var(--accent); font-size: 18px; }
+    .h3-cta-row {
+      margin-top: 40px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+    .h3-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .h3-stat-num {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1;
+    }
+    .h3-stat-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .h3-stats {
+      display: flex;
+      gap: 40px;
+      padding-left: 40px;
+      border-left: 1px solid rgba(212,135,58,0.3);
+    }
+    .h3-top-right {
+      position: absolute;
+      top: 80px;
+      right: clamp(32px, 6vw, 100px);
+      z-index: 1;
+      text-align: right;
+    }
+    .h3-logo-text {
+      font-family: var(--serif);
+      font-size: 13px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(240,237,230,0.5);
+    }
+
+
+    /* ══════════════════════════════════════
+       HERO 4 — BOLD TYPOGRAPHIC (NO PHOTO)
+    ══════════════════════════════════════ */
+    #hero-4 {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+      padding: 80px clamp(32px, 6vw, 100px);
+    }
+    .h4-watermark {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: clamp(160px, 28vw, 420px);
+      letter-spacing: -0.04em;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(212,135,58,0.08);
+      text-transform: uppercase;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+      line-height: 1;
+    }
+    .h4-content {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+    }
+    .h4-tag {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 40px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .h4-tag::before {
+      content: '';
+      display: block;
+      width: 28px;
+      height: 1px;
+      background: var(--accent);
+    }
+    .h4-headline {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(52px, 7vw, 104px);
+      line-height: 0.95;
+      letter-spacing: -0.03em;
+      margin-bottom: 48px;
+    }
+    .h4-headline span {
+      display: block;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--accent);
+    }
+    .h4-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 48px;
+    }
+    .h4-pill {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid rgba(138,133,128,0.3);
+      padding: 6px 14px;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .h4-pill:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .h4-bottom {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    .h4-tagline {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--muted);
+      max-width: 280px;
+    }
+    /* Animated accent corner */
+    #hero-4::before {
+      content: '';
+      position: absolute;
+      top: 80px;
+      right: clamp(32px, 6vw, 100px);
+      width: 1px;
+      height: 120px;
+      background: linear-gradient(to bottom, var(--accent), transparent);
+      opacity: 0.4;
+    }
+    #hero-4::after {
+      content: '';
+      position: absolute;
+      top: 80px;
+      right: clamp(32px, 6vw, 100px);
+      width: 40px;
+      height: 1px;
+      background: linear-gradient(to right, var(--accent), transparent);
+      opacity: 0.4;
+    }
+
+
+    /* ══════════════════════════════════════
+       HERO 5 — FILM STRIP (4 PANELS)
+    ══════════════════════════════════════ */
+    #hero-5 {
+      position: relative;
+      height: 100vh;
+      height: 100svh;
+      overflow: hidden;
+    }
+    .h5-panels {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .h5-panel {
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      transition: flex 0.6s ease;
+    }
+    .h5-panel::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(13,13,13,0.45);
+      transition: background 0.4s;
+    }
+    .h5-panel:hover::after { background: rgba(13,13,13,0.15); }
+    .h5-sep {
+      position: absolute;
+      top: 0; bottom: 0;
+      right: 0;
+      width: 1px;
+      background: rgba(212,135,58,0.25);
+      z-index: 1;
+    }
+    .h5-panel-1 { background-image: url('images/204A9452 (2).JPG'); }
+    .h5-panel-2 { background-image: url('images/204A9510 (2).JPG'); }
+    .h5-panel-3 { background-image: url('images/204A9527 (2).JPG'); }
+    .h5-panel-4 { background-image: url('images/204A9536 (2).JPG'); }
+    .h5-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(13,13,13,0.97) 0%,
+        rgba(13,13,13,0.4) 40%,
+        rgba(13,13,13,0) 70%
+      );
+      z-index: 2;
+      pointer-events: none;
+    }
+    .h5-content {
+      position: absolute;
+      bottom: 80px;
+      left: 0;
+      right: 0;
+      z-index: 3;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .h5-overline {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .h5-headline {
+      font-family: var(--serif);
+      font-weight: 600;
+      font-size: clamp(44px, 6vw, 88px);
+      line-height: 1.0;
+      letter-spacing: -0.02em;
+    }
+    .h5-cycle {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: clamp(18px, 2vw, 26px);
+      color: var(--accent);
+      height: 1.3em;
+      position: relative;
+      overflow: hidden;
+      min-width: 300px;
+    }
+    .h5-cycle .cycle-word {
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    @keyframes cycleIn5 {
+      0%    { opacity: 0; transform: translate(-50%, 6px); }
+      4%    { opacity: 1; transform: translate(-50%, 0); }
+      18%   { opacity: 1; transform: translate(-50%, 0); }
+      22%   { opacity: 0; transform: translate(-50%, -6px); }
+      100%  { opacity: 0; }
+    }
+    .h5-cycle .cycle-word { animation-name: cycleIn5; }
+    .h5-cta { margin-top: 8px; }
+    .h5-panel-labels {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      z-index: 3;
+      pointer-events: none;
+    }
+    .h5-panel-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(240,237,230,0.3);
+      padding: 80px 20px 0;
+      text-align: center;
+    }
+
+    /* ─── Scroll indicator for H3/H5 ─── */
+    .scroll-dot {
+      position: absolute;
+      bottom: 32px;
+      right: clamp(32px, 6vw, 100px);
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+    .scroll-dot span {
+      font-family: var(--mono);
+      font-size: 9px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      writing-mode: vertical-lr;
+    }
+    .scroll-dot::before {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 48px;
+      background: linear-gradient(to bottom, transparent, var(--accent));
+    }
+
+  </style>
+</head>
+<body>
+
+  <!-- ─── Showcase Nav ─── -->
+  <nav class="showcase-nav">
+    <span>Bella — Hero Showcase</span>
+    <div class="showcase-nav-links">
+      <a href="#hero-1">01 — Film Title</a>
+      <a href="#hero-2">02 — Split Screen</a>
+      <a href="#hero-3">03 — Cinematic Anchor</a>
+      <a href="#hero-4">04 — Bold Type</a>
+      <a href="#hero-5">05 — Film Strip</a>
+    </div>
+  </nav>
+
+
+  <!-- ═══════════════════════════════════════
+       HERO 1 — FILM TITLE CARD
+  ═══════════════════════════════════════ -->
+  <section id="hero-1">
+    <span class="hero-label">01 — Film Title</span>
+    <div class="h1-bg"></div>
+    <div class="h1-content">
+      <p class="h1-overline">Bella Training Center — Visual Arts</p>
+      <h1 class="h1-wordmark">Bella</h1>
+      <div class="h1-rule"></div>
+      <p class="h1-tagline">Training Center for the Creative Arts</p>
+      <div class="h1-discipline">
+        <span class="cycle-word">Cinematographers.</span>
+        <span class="cycle-word">Directors.</span>
+        <span class="cycle-word">Storytellers.</span>
+        <span class="cycle-word">Designers.</span>
+        <span class="cycle-word">Editors.</span>
+      </div>
+    </div>
+    <div class="h1-scroll">
+      <span>Scroll</span>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════
+       HERO 2 — SPLIT SCREEN EDITORIAL
+  ═══════════════════════════════════════ -->
+  <section id="hero-2">
+    <span class="hero-label">02 — Split Screen</span>
+
+    <div class="h2-left">
+      <p class="h2-overline">Visual Arts Training</p>
+      <h2 class="h2-headline">
+        We train<br>
+        the next<br>
+        <em>generation.</em>
+      </h2>
+      <p class="h2-body">
+        Bella Training Center offers intensive, hands-on programs in cinematography, directing, design, and more — taught by working professionals.
+      </p>
+      <div class="h2-actions">
+        <a href="#" class="btn-filled">Explore Programs</a>
+        <a href="#" class="h2-secondary">Learn about us</a>
+      </div>
+    </div>
+
+    <div class="h2-divider"></div>
+
+    <div class="h2-right">
+      <img src="images/204A9510 (2).JPG" alt="Bella Training Center">
+      <span class="h2-counter">02 / 05</span>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════
+       HERO 3 — CINEMATIC BOTTOM ANCHOR
+  ═══════════════════════════════════════ -->
+  <section id="hero-3">
+    <span class="hero-label">03 — Cinematic Anchor</span>
+    <div class="h3-bg"></div>
+
+    <div class="h3-top-right">
+      <p class="h3-logo-text">Bella Training Center</p>
+    </div>
+
+    <div class="h3-content">
+      <div class="h3-rule"></div>
+      <p class="h3-label">Visual Arts — Addis Ababa</p>
+      <h3 class="h3-headline">Where vision<br>becomes craft.</h3>
+      <div class="h3-discipline-row">
+        <span class="h3-discipline-text">Cinematography</span>
+        <span class="h3-sep">·</span>
+        <span class="h3-discipline-text">Directing</span>
+        <span class="h3-sep">·</span>
+        <span class="h3-discipline-text">Design</span>
+        <span class="h3-sep">·</span>
+        <span class="h3-discipline-text">+ 6 more</span>
+      </div>
+      <div class="h3-cta-row">
+        <a href="#" class="btn-outline">Enroll Now</a>
+        <div class="h3-stats">
+          <div class="h3-stat">
+            <span class="h3-stat-num">9</span>
+            <span class="h3-stat-label">Programs</span>
+          </div>
+          <div class="h3-stat">
+            <span class="h3-stat-num">100%</span>
+            <span class="h3-stat-label">Hands-On</span>
+          </div>
+          <div class="h3-stat">
+            <span class="h3-stat-num">Pro</span>
+            <span class="h3-stat-label">Mentors</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-dot"><span>Scroll</span></div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════
+       HERO 4 — BOLD TYPOGRAPHIC
+  ═══════════════════════════════════════ -->
+  <section id="hero-4">
+    <span class="hero-label">04 — Bold Type</span>
+    <div class="h4-watermark" aria-hidden="true">Bella</div>
+
+    <div class="h4-content">
+      <p class="h4-tag">Visual Arts Training Center</p>
+      <h4 class="h4-headline">
+        Where vision<br>
+        <span>becomes craft.</span>
+      </h4>
+      <div class="h4-pills">
+        <span class="h4-pill">Cinematography</span>
+        <span class="h4-pill">Directing</span>
+        <span class="h4-pill">Scriptwriting</span>
+        <span class="h4-pill">Creative Writing</span>
+        <span class="h4-pill">Video Editing</span>
+        <span class="h4-pill">Photo Editing</span>
+        <span class="h4-pill">Graphic Design</span>
+        <span class="h4-pill">Digital Marketing</span>
+        <span class="h4-pill">Computer Skills</span>
+      </div>
+      <div class="h4-bottom">
+        <a href="#" class="btn-outline">Explore Programs</a>
+        <p class="h4-tagline">Intensive, hands-on training taught by working professionals.</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ═══════════════════════════════════════
+       HERO 5 — FILM STRIP (4 PANELS)
+  ═══════════════════════════════════════ -->
+  <section id="hero-5">
+    <span class="hero-label">05 — Film Strip</span>
+
+    <div class="h5-panels">
+      <div class="h5-panel h5-panel-1"><div class="h5-sep"></div></div>
+      <div class="h5-panel h5-panel-2"><div class="h5-sep"></div></div>
+      <div class="h5-panel h5-panel-3"><div class="h5-sep"></div></div>
+      <div class="h5-panel h5-panel-4"></div>
+    </div>
+
+    <div class="h5-panel-labels">
+      <div class="h5-panel-label">Film</div>
+      <div class="h5-panel-label">Direction</div>
+      <div class="h5-panel-label">Design</div>
+      <div class="h5-panel-label">Story</div>
+    </div>
+
+    <div class="h5-overlay"></div>
+
+    <div class="h5-content">
+      <p class="h5-overline">Bella Training Center — Visual Arts</p>
+      <h5 class="h5-headline">Train with purpose.</h5>
+      <div class="h5-cycle">
+        <span class="cycle-word">Cinematographers.</span>
+        <span class="cycle-word">Directors.</span>
+        <span class="cycle-word">Storytellers.</span>
+        <span class="cycle-word">Designers.</span>
+        <span class="cycle-word">Editors.</span>
+      </div>
+      <div class="h5-cta">
+        <a href="#" class="btn-outline">Explore Our Programs</a>
+      </div>
+    </div>
+
+    <div class="scroll-dot"><span>End</span></div>
+  </section>
+
+</body>
+</html>

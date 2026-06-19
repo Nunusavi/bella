@@ -1,6 +1,7 @@
 const BELLA_CONFIG = {
   hero: {
-    headline: "We train",
+    headline: "Train with purpose.",
+    slogan: "Where vision becomes craft.",
     disciplines: [
       "Cinematographers.",
       "Directors.",
@@ -8,9 +9,34 @@ const BELLA_CONFIG = {
       "Designers.",
       "Editors."
     ],
-    backgroundImage: "images/204A9452 (2).JPG",
     ctaText: "Explore Our Programs",
-    ctaLink: "#courses"
+    ctaLink: "#courses",
+    panels: [
+      {
+        image: "images/204A9452 (2).JPG",
+        label: "Film",
+        alt: "Cinematography students on set with camera equipment",
+        placeholder: "On-set cinematography — students with camera equipment and lighting rig"
+      },
+      {
+        image: "images/204A9510 (2).JPG",
+        label: "Direction",
+        alt: "Director working with cast on location",
+        placeholder: "Directing session — director with actors or crew on set or location"
+      },
+      {
+        image: "images/204A9527 (2).JPG",
+        label: "Design",
+        alt: "Student working on graphic design project",
+        placeholder: "Design studio — student working on branding, layout, or typography project"
+      },
+      {
+        image: "images/204A9536 (2).JPG",
+        label: "Story",
+        alt: "Writer working on screenplay or story",
+        placeholder: "Writing session — student at desk with screenplay, notebook, or script"
+      }
+    ]
   },
   about: {
     pullQuote: "Craft is the foundation. Vision is the goal.",
