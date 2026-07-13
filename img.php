@@ -1,4 +1,5 @@
 <?php
+
 /**
  * img.php — On-demand image optimisation proxy (PHP 7.4+)
  *
@@ -122,6 +123,18 @@ if (!$srcImg) {
     exit;
 }
 
+$orientation = 0;
+if (($ext === 'jpg' || $ext === 'jpeg') && function_exists('exif_read_data')) {
+    $exif = @exif_read_data($absFile);
+    if (is_array($exif) && isset($exif['Orientation'])) {
+        $orientation = (int)$exif['Orientation'];
+    }
+}
+
+if ($orientation > 1) {
+    $srcImg = applyImageOrientation($srcImg, $orientation, $ext);
+}
+
 $origW = imagesx($srcImg);
 $origH = imagesy($srcImg);
 
@@ -163,6 +176,54 @@ if ($saved && file_exists($cachePath)) {
 }
 
 /* ---- Helper --------------------------------------------------------------- */
+function applyImageOrientation($img, int $orientation, string $ext)
+{
+    $bgColor = ($ext === 'png' || $ext === 'gif')
+        ? imagecolorallocatealpha($img, 0, 0, 0, 127)
+        : imagecolorallocate($img, 255, 255, 255);
+
+    switch ($orientation) {
+        case 2:
+            if (function_exists('imageflip')) {
+                imageflip($img, IMG_FLIP_HORIZONTAL);
+            }
+            break;
+        case 3:
+            $img = imagerotate($img, 180, $bgColor);
+            break;
+        case 4:
+            if (function_exists('imageflip')) {
+                imageflip($img, IMG_FLIP_VERTICAL);
+            }
+            break;
+        case 5:
+            if (function_exists('imageflip')) {
+                imageflip($img, IMG_FLIP_HORIZONTAL);
+            }
+            $img = imagerotate($img, -90, $bgColor);
+            break;
+        case 6:
+            $img = imagerotate($img, -90, $bgColor);
+            break;
+        case 7:
+            if (function_exists('imageflip')) {
+                imageflip($img, IMG_FLIP_HORIZONTAL);
+            }
+            $img = imagerotate($img, 90, $bgColor);
+            break;
+        case 8:
+            $img = imagerotate($img, 90, $bgColor);
+            break;
+    }
+
+    if ($ext === 'png' || $ext === 'gif') {
+        imagealphablending($img, false);
+        imagesavealpha($img, true);
+    }
+
+    return $img;
+}
+
 function serveFile(string $path, string $mime, string $etag): void
 {
     header('Content-Type: ' . $mime);

@@ -255,9 +255,8 @@ h3 { font-size: clamp(20px, 2.5vw, 26px); }
 }
 
 .hero-rule {
-  width: 120px;
-  height: 1px;
-  background: var(--color-accent);
+  font-size: 2em;
+  font-family: var(--font-display);
   margin: 28px auto;
 }
 
