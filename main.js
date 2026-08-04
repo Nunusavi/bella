@@ -16,11 +16,11 @@ document.addEventListener('DOMContentLoaded', () => {
 // Route image through PHP optimisation proxy when available.
 // Falls back to original path on file:// (no PHP server) automatically.
 // w = target width px, q = quality 10-95.
-function imgUrl(src, w, q = 80) {
+function imgUrl(src) {
   if (!src) return '';
   // file:// means no PHP server — return original path so images still load
   if (location.protocol === 'file:') return src;
-  return `img.php?src=${encodeURIComponent(src)}&w=${w}&q=${q}`;
+  return `img.php?src=${encodeURIComponent(src)}`;
 }
 
 function populateAbout() {
@@ -42,7 +42,7 @@ function populateCourses() {
   grid.innerHTML = BELLA_CONFIG.courses.map(course => `
     <article class="course-card fade-in" role="listitem">
       <figure class="img-wrap img-loading">
-        <img src="${imgUrl(course.image, 600, 78)}" alt="${course.name} course at Bella Training Center" loading="lazy" decoding="async">
+        <img src="${imgUrl(course.image)}" alt="${course.name} course at Bella Training Center" loading="lazy" decoding="async">
       </figure>
       <div class="card-base">
         <h3>${course.name}</h3>
@@ -59,16 +59,16 @@ function populateCourses() {
 
 const SOCIAL_ICONS = {
   instagram: { label: 'Instagram', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>` },
-  facebook:  { label: 'Facebook',  svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>` },
-  youtube:   { label: 'YouTube',   svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>` },
-  tiktok:    { label: 'TikTok',    svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` }
+  facebook: { label: 'Facebook', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>` },
+  youtube: { label: 'YouTube', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02"/></svg>` },
+  tiktok: { label: 'TikTok', svg: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>` }
 };
 
 const FEATURE_ICONS = {
   camera: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>`,
-  pen:    `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
-  users:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
-  chart:  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`
+  pen: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>`,
+  users: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+  chart: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>`
 };
 
 function populateFeatures() {
@@ -106,23 +106,23 @@ function populateAds() {
 }
 
 function populateCTA() {
-  const c  = BELLA_CONFIG.cta;
+  const c = BELLA_CONFIG.cta;
   const h2 = document.querySelector('.enroll-headline');
-  const p  = document.querySelector('.enroll-subline');
+  const p = document.querySelector('.enroll-subline');
   if (h2) h2.textContent = c.headline;
-  if (p)  p.textContent  = c.subline;
+  if (p) p.textContent = c.subline;
 }
 
 function populateFooter() {
   const c = BELLA_CONFIG.contact;
   const s = BELLA_CONFIG.social;
 
-  const phoneEl   = document.querySelector('[data-contact="phone"]');
-  const emailEl   = document.querySelector('[data-contact="email"]');
+  const phoneEl = document.querySelector('[data-contact="phone"]');
+  const emailEl = document.querySelector('[data-contact="email"]');
   const addressEl = document.querySelector('[data-contact="address"]');
 
-  if (phoneEl)   { phoneEl.href = `tel:${c.phone}`; phoneEl.textContent = c.phone; }
-  if (emailEl)   { emailEl.href = `mailto:${c.email}`; emailEl.textContent = c.email; }
+  if (phoneEl) { phoneEl.href = `tel:${c.phone}`; phoneEl.textContent = c.phone; }
+  if (emailEl) { emailEl.href = `mailto:${c.email}`; emailEl.textContent = c.email; }
   if (addressEl) addressEl.textContent = c.address;
 
   const socialContainer = document.querySelector('.footer-social');
@@ -141,10 +141,10 @@ function populateFooter() {
 }
 
 function initNav() {
-  const nav       = document.getElementById('nav');
+  const nav = document.getElementById('nav');
   const hamburger = document.querySelector('.nav-hamburger');
-  const overlay   = document.querySelector('.nav-overlay');
-  const closeBtn  = document.querySelector('.nav-overlay-close');
+  const overlay = document.querySelector('.nav-overlay');
+  const closeBtn = document.querySelector('.nav-overlay-close');
 
   window.addEventListener('scroll', () => {
     nav.classList.toggle('scrolled', window.scrollY > 80);
@@ -180,7 +180,7 @@ function initHero() {
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'image';
-    preload.href = firstImgSrc;
+    preload.href = 9;
     document.head.appendChild(preload);
   }
 
@@ -189,7 +189,7 @@ function initHero() {
   if (slidesEl && panels.length) {
     slidesEl.innerHTML = panels
       .filter(p => p.image)
-      .map(p => `<div class="hero-bg-slide" data-src="${imgUrl(p.image, 1600, 78)}" role="img" aria-label="${p.alt || ''}"></div>`)
+      .map(p => `<div class="hero-bg-slide" data-src="${imgUrl(p.image)}" role="img" aria-label="${p.alt || ''}"></div>`)
       .join('');
 
     const ensureActiveSlide = () => {
@@ -277,7 +277,7 @@ function initEnrollForm() {
   }
 
   // ---- Captcha ----
-  const canvas     = document.getElementById('captcha-canvas');
+  const canvas = document.getElementById('captcha-canvas');
   const refreshBtn = document.getElementById('captcha-refresh');
 
   function loadCaptcha() {
@@ -377,7 +377,7 @@ function initEnrollForm() {
     if (!validateEnrollForm(form)) return;
 
     const submitBtn = document.getElementById('enroll-submit');
-    const feedback  = form.querySelector('.form-feedback');
+    const feedback = form.querySelector('.form-feedback');
 
     submitBtn.disabled = true;
     submitBtn.classList.add('loading');
@@ -385,7 +385,7 @@ function initEnrollForm() {
     feedback.textContent = '';
 
     try {
-      const res  = await fetch('save.php', { method: 'POST', body: new FormData(form) });
+      const res = await fetch('save.php', { method: 'POST', body: new FormData(form) });
       const data = await res.json();
 
       if (data.success) {
@@ -428,21 +428,21 @@ function validateEnrollForm(form) {
     valid = false;
   }
 
-  const name    = form.querySelector('#f-name');
-  const email   = form.querySelector('#f-email');
-  const phone   = form.querySelector('#f-phone');
-  const course  = form.querySelector('#f-course');
+  const name = form.querySelector('#f-name');
+  const email = form.querySelector('#f-email');
+  const phone = form.querySelector('#f-phone');
+  const course = form.querySelector('#f-course');
   const captcha = form.querySelector('#f-captcha');
 
-  if (!name?.value.trim())    err('f-name',    'Please enter your full name.');
-  if (!phone?.value.trim())   err('f-phone',   'Please enter your phone number.');
-  if (!course?.value)         err('f-course',  'Please select a program.');
-  if (!email?.value.trim())   err('f-email',   'Please enter your email address.');
+  if (!name?.value.trim()) err('f-name', 'Please enter your full name.');
+  if (!phone?.value.trim()) err('f-phone', 'Please enter your phone number.');
+  if (!course?.value) err('f-course', 'Please select a program.');
+  if (!email?.value.trim()) err('f-email', 'Please enter your email address.');
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))
-                              err('f-email',   'Please enter a valid email address.');
+    err('f-email', 'Please enter a valid email address.');
   if (!captcha?.value.trim()) err('f-captcha', 'Please solve the captcha challenge.');
   else if (!/^\d+$/.test(captcha.value.trim()))
-                              err('f-captcha', 'The answer must be a number.');
+    err('f-captcha', 'The answer must be a number.');
 
   return valid;
 }
@@ -463,7 +463,7 @@ function initImageLoading() {
       return;
     }
 
-    img.addEventListener('load',  () => {
+    img.addEventListener('load', () => {
       wrap.classList.remove('img-loading');
       wrap.classList.add('img-loaded');
     }, { once: true });
@@ -492,8 +492,8 @@ function initGallery() {
     scrollLeft = strip.scrollLeft;
   });
   strip.addEventListener('mouseleave', () => { isDragging = false; });
-  strip.addEventListener('mouseup',    () => { isDragging = false; });
-  strip.addEventListener('mousemove',  e => {
+  strip.addEventListener('mouseup', () => { isDragging = false; });
+  strip.addEventListener('mousemove', e => {
     if (!isDragging) return;
     e.preventDefault();
     strip.scrollLeft = scrollLeft - (e.pageX - strip.offsetLeft - startX);
