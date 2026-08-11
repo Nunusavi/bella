@@ -35,6 +35,30 @@ const BELLA_CONFIG = {
         label: "Story",
         alt: "Writer working on screenplay or story",
         placeholder: "Writing session — student at desk with screenplay, notebook, or script"
+      },
+      {
+        image: "images/204A583745.JPG",
+        label: "Production",
+        alt: "Students collaborating during media production training",
+        placeholder: "Production workshop — students collaborating on film and media projects"
+      },
+      {
+        image: "images/204A5841.JPG",
+        label: "Practice",
+        alt: "Hands-on creative learning session in studio",
+        placeholder: "Studio practice — participants learning and refining creative techniques"
+      },
+      {
+        image: "images/204A5861.JPG",
+        label: "Mentorship",
+        alt: "Mentor guiding students in a creative class",
+        placeholder: "Mentorship session — teacher and students refining creative work together"
+      },
+      {
+        image: "images/204A5877 (2).JPG",
+        label: "Creative",
+        alt: "Creative student at work in a collaborative learning environment",
+        placeholder: "Creative learning — students building visual stories in a collaborative studio"
       }
     ]
   },
@@ -74,31 +98,31 @@ const BELLA_CONFIG = {
       name: "Video Editing",
       tagline: "The edit is where the story lives.",
       description: "Cut, pace, and shape raw footage into films that hold attention and carry emotion.",
-      image: "images/204A9452 (2).JPG"
+      image: "images/204A583745.JPG"
     },
     {
       name: "Photo Editing",
       tagline: "Post-production is part of the art.",
       description: "Master colour grading, retouching, and compositing techniques used in professional photo work.",
-      image: "images/204A9510 (2).JPG"
+      image: "images/204A5841.JPG"
     },
     {
       name: "Graphic Design",
       tagline: "Design with purpose and precision.",
       description: "Build a versatile design practice across branding, layout, typography, and visual identity.",
-      image: "images/204A9527 (2).JPG"
+      image: "images/204A5861.JPG"
     },
     {
       name: "Digital Marketing",
       tagline: "Make your work reach the right people.",
       description: "Learn strategy, content creation, analytics, and campaign management for the digital landscape.",
-      image: "images/204A9536 (2).JPG"
+      image: "images/204A5877 (2).JPG"
     },
     {
       name: "Computer Skills",
       tagline: "The tools behind every creative field.",
       description: "Build the technical foundation that powers modern creative work — from file management to software fluency.",
-      image: "images/204A9452 (2).JPG"
+      image: "images/204A5841.JPG"
     }
   ],
   features: [
