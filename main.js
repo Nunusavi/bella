@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   populateAbout();
   populateCourses();
+  populateGallery();
   populateFeatures();
   populateAds();
   populateCTA();
@@ -55,6 +56,26 @@ function populateCourses() {
       </div>
     </article>
   `).join('');
+}
+
+function populateGallery() {
+  const gallery = BELLA_CONFIG.gallery;
+  const strip = document.querySelector('.gallery-strip');
+  if (!gallery || !strip) return;
+
+  const labelEl = document.querySelector('#gallery .section-label');
+  const titleEl = document.querySelector('#gallery .section-title');
+
+  if (labelEl) labelEl.textContent = gallery.label || 'Student Work';
+  if (titleEl) titleEl.innerHTML = gallery.title || 'The work speaks<br>for itself.';
+
+  strip.innerHTML = (gallery.items || []).map(item => `
+    <figure role="listitem" class="img-wrap img-loading">
+      <img src="${imgUrl(item.src)}" alt="${item.alt || 'Bella Training Center student work'}" loading="lazy" decoding="async">
+    </figure>
+  `).join('');
+
+  initImageLoading();
 }
 
 const SOCIAL_ICONS = {
@@ -206,7 +227,7 @@ function initHero() {
         const tempImg = new Image();
         tempImg.onload = () => {
           el.style.backgroundImage = `url('${src}')`;
-          el.removeAttribute('data-src');uuuu
+          el.removeAttribute('data-src'); uuuu
           ensureActiveSlide();
         };
         tempImg.onerror = () => {
@@ -482,22 +503,123 @@ function initGallery() {
   const strip = document.querySelector('.gallery-strip');
   if (!strip) return;
 
-  let isDragging = false;
-  let startX;
-  let scrollLeft;
+  const prevBtn = document.querySelector('.gallery-prev');
+  const nextBtn = document.querySelector('.gallery-next');
+  const items = Array.from(strip.children);
+  if (!items.length) return;
 
-  strip.addEventListener('mousedown', e => {
+  let currentIndex = 0;
+  let autoplayId = null;
+  let dragStartX = 0;
+  let dragStartIndex = 0;
+  let isDragging = false;
+
+  const getStep = () => {
+    const firstItem = items[0];
+    if (!firstItem) return 0;
+    const gap = parseFloat(getComputedStyle(strip).gap || '0');
+    return firstItem.getBoundingClientRect().width + gap;
+  };
+
+  const getMaxOffset = () => {
+    const shell = strip.parentElement;
+    if (!shell) return 0;
+    const extraPadding = 24;
+    return Math.max(0, strip.scrollWidth - shell.clientWidth + extraPadding);
+  };
+
+  const applyTransform = (offset) => {
+    strip.style.transition = 'transform 700ms cubic-bezier(0.22, 1, 0.36, 1)';
+    strip.style.transform = `translate3d(${-Math.min(offset, getMaxOffset())}px, 0, 0)`;
+  };
+
+  const render = () => {
+    const step = getStep();
+    applyTransform(currentIndex * step + 12);
+  };
+
+  const goTo = (nextIndex) => {
+    const maxIndex = items.length - 1;
+    currentIndex = Math.max(0, Math.min(nextIndex, maxIndex));
+    render();
+  };
+
+  const stopAutoplay = () => {
+    if (autoplayId) {
+      clearInterval(autoplayId);
+      autoplayId = null;
+    }
+  };
+
+  const startAutoplay = () => {
+    stopAutoplay();
+    autoplayId = setInterval(() => {
+      const maxIndex = items.length - 1;
+      currentIndex = currentIndex >= maxIndex ? 0 : currentIndex + 1;
+      render();
+    }, 3200);
+  };
+
+  prevBtn?.addEventListener('click', () => {
+    stopAutoplay();
+    goTo(currentIndex - 1);
+    startAutoplay();
+  });
+
+  nextBtn?.addEventListener('click', () => {
+    stopAutoplay();
+    goTo(currentIndex + 1);
+    startAutoplay();
+  });
+
+  strip.addEventListener('pointerdown', e => {
     isDragging = true;
-    startX = e.pageX - strip.offsetLeft;
-    scrollLeft = strip.scrollLeft;
+    stopAutoplay();
+    dragStartX = e.clientX;
+    dragStartIndex = currentIndex;
+    strip.style.transition = 'none';
   });
-  strip.addEventListener('mouseleave', () => { isDragging = false; });
-  strip.addEventListener('mouseup', () => { isDragging = false; });
-  strip.addEventListener('mousemove', e => {
+
+  strip.addEventListener('pointermove', e => {
     if (!isDragging) return;
-    e.preventDefault();
-    strip.scrollLeft = scrollLeft - (e.pageX - strip.offsetLeft - startX);
+    const delta = e.clientX - dragStartX;
+    const step = getStep();
+    strip.style.transform = `translate3d(${-(dragStartIndex * step) + delta}px, 0, 0)`;
   });
+
+  strip.addEventListener('pointerup', e => {
+    if (!isDragging) return;
+    isDragging = false;
+
+    const delta = e.clientX - dragStartX;
+    const threshold = getStep() * 0.18;
+
+    if (delta < -threshold) {
+      goTo(currentIndex + 1);
+    } else if (delta > threshold) {
+      goTo(currentIndex - 1);
+    } else {
+      render();
+    }
+
+    startAutoplay();
+  });
+
+  strip.addEventListener('pointerleave', () => {
+    if (!isDragging) return;
+    isDragging = false;
+    render();
+    startAutoplay();
+  });
+
+  strip.addEventListener('pointercancel', () => {
+    isDragging = false;
+    render();
+    startAutoplay();
+  });
+
+  render();
+  startAutoplay();
 }
 
 function initScrollObserver() {

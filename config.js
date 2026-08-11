@@ -12,30 +12,30 @@ const BELLA_CONFIG = {
     ctaText: "Explore Our Programs",
     ctaLink: "#courses",
     panels: [
-      {
-        image: "images/204A9452 (2).JPG",
-        label: "Film",
-        alt: "Cinematography students on set with camera equipment",
-        placeholder: "On-set cinematography — students with camera equipment and lighting rig"
-      },
-      {
-        image: "images/204A9510 (2).JPG",
-        label: "Direction",
-        alt: "Director working with cast on location",
-        placeholder: "Directing session — director with actors or crew on set or location"
-      },
-      {
-        image: "images/204A9527 (2).JPG",
-        label: "Design",
-        alt: "Student working on graphic design project",
-        placeholder: "Design studio — student working on branding, layout, or typography project"
-      },
-      {
-        image: "images/204A9536 (2).JPG",
-        label: "Story",
-        alt: "Writer working on screenplay or story",
-        placeholder: "Writing session — student at desk with screenplay, notebook, or script"
-      },
+      // {
+      //   image: "images/204A9452 (2).JPG",
+      //   label: "Film",
+      //   alt: "Cinematography students on set with camera equipment",
+      //   placeholder: "On-set cinematography — students with camera equipment and lighting rig"
+      // },
+      // {
+      //   image: "images/204A9510 (2).JPG",
+      //   label: "Direction",
+      //   alt: "Director working with cast on location",
+      //   placeholder: "Directing session — director with actors or crew on set or location"
+      // },
+      // {
+      //   image: "images/204A9527 (2).JPG",
+      //   label: "Design",
+      //   alt: "Student working on graphic design project",
+      //   placeholder: "Design studio — student working on branding, layout, or typography project"
+      // },
+      // {
+      //   image: "images/204A9536 (2).JPG",
+      //   label: "Story",
+      //   alt: "Writer working on screenplay or story",
+      //   placeholder: "Writing session — student at desk with screenplay, notebook, or script"
+      // },
       {
         image: "images/204A583745.JPG",
         label: "Production",
@@ -43,7 +43,7 @@ const BELLA_CONFIG = {
         placeholder: "Production workshop — students collaborating on film and media projects"
       },
       {
-        image: "images/204A5841.JPG",
+        image: "images/bella.png",
         label: "Practice",
         alt: "Hands-on creative learning session in studio",
         placeholder: "Studio practice — participants learning and refining creative techniques"
@@ -76,18 +76,56 @@ const BELLA_CONFIG = {
       "Our programs are built for students who are serious about their craft — whether you're picking up a camera for the first time or refining a body of work already in progress."
     ]
   },
+  gallery: {
+    label: "Student Work",
+    title: "The work speaks<br>for itself.",
+    items: [
+      {
+        src: "images/204A9452 (2).JPG",
+        alt: "Bella Training Center student work — cinematography"
+      },
+      {
+        src: "images/204A9510 (2).JPG",
+        alt: "Bella Training Center student work — directing"
+      },
+      {
+        src: "images/204A9527 (2).JPG",
+        alt: "Bella Training Center student work — design"
+      },
+      {
+        src: "images/204A9536 (2).JPG",
+        alt: "Bella Training Center student work — photography"
+      },
+      {
+        src: "images/204A583745.JPG",
+        alt: "Bella Training Center student work — production class"
+      },
+      {
+        src: "images/204A5841.JPG",
+        alt: "Bella Training Center student work — studio practice"
+      },
+      {
+        src: "images/204A5861.JPG",
+        alt: "Bella Training Center student work — mentoring session"
+      },
+      {
+        src: "images/204A5877 (2).JPG",
+        alt: "Bella Training Center student work — creative collaboration"
+      }
+    ]
+  },
   courses: [
     {
       name: "Cinematography",
       tagline: "Frame the world with intention.",
       description: "Master lighting, composition, and camera movement to tell stories that move audiences.",
-      image: "images/204A9452 (2).JPG"
+      image: "images/204A9510 (2).JPG"
     },
     {
       name: "Directing",
       tagline: "Lead the vision, guide the story.",
       description: "Develop your directorial voice — from script breakdown to managing cast and crew on set.",
-      image: "images/204A9510 (2).JPG"
+      image: "images/204A9452 (2).JPG"
     },
     {
       name: "Scriptwriting",
@@ -105,31 +143,31 @@ const BELLA_CONFIG = {
       name: "Video Editing",
       tagline: "The edit is where the story lives.",
       description: "Cut, pace, and shape raw footage into films that hold attention and carry emotion.",
-      image: "images/204A583745.JPG"
+      image: "images/Artboard 5@4x.png"
     },
     {
       name: "Photo Editing",
       tagline: "Post-production is part of the art.",
       description: "Master colour grading, retouching, and compositing techniques used in professional photo work.",
-      image: "images/204A5841.JPG"
+      image: "images/Artboard 5@4x.png"
     },
     {
       name: "Graphic Design",
       tagline: "Design with purpose and precision.",
       description: "Build a versatile design practice across branding, layout, typography, and visual identity.",
-      image: "images/204A5861.JPG"
+      image: "images/Artboard 5@4x.png"
     },
     {
       name: "Digital Marketing",
       tagline: "Make your work reach the right people.",
       description: "Learn strategy, content creation, analytics, and campaign management for the digital landscape.",
-      image: "images/204A5877 (2).JPG"
+      image: "images/Artboard 5@4x.png"
     },
     {
       name: "Computer Skills",
       tagline: "The tools behind every creative field.",
       description: "Build the technical foundation that powers modern creative work — from file management to software fluency.",
-      image: "images/204A5877 (2).JPG"
+      image: "images/Artboard 5@4x.png"
     }
   ],
   features: [
