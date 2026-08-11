@@ -206,7 +206,7 @@ function initHero() {
         const tempImg = new Image();
         tempImg.onload = () => {
           el.style.backgroundImage = `url('${src}')`;
-          el.removeAttribute('data-src');
+          el.removeAttribute('data-src');uuuu
           ensureActiveSlide();
         };
         tempImg.onerror = () => {

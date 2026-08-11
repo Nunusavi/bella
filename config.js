@@ -124,7 +124,7 @@ const BELLA_CONFIG = {
     }
   ],
   ads: {
-    enabled: false,
+    enabled: true,
     text: "Now enrolling — September 2026 cohort.",
     label: "Reserve Your Spot",
     link: "#contact"
@@ -136,14 +136,14 @@ const BELLA_CONFIG = {
     buttonLink: "#contact"
   },
   contact: {
-    phone: "+1 (000) 000-0000",
-    email: "info@bellatrainingcenter.com",
-    address: "123 Creative Avenue, Addis Ababa"
+    phone: "+251 98 273 8888",
+    email: "contact@bellatrainingcenter.com",
+    address: "Megenagna Infront of Vamdas Cinema, 5th Floor. , Addis Ababa, Ethiopia"
   },
   social: {
-    instagram: "",
-    facebook: "",
+    instagram: "https://www.instagram.com/bellatraningcenter/",
+    facebook: "https://web.facebook.com/profile.php?id=61590462646082",
     youtube: "",
-    tiktok: ""
+    tiktok: "https://www.tiktok.com/@bellatrainingcenter?_r=1"
   }
 };
