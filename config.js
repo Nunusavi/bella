@@ -63,6 +63,13 @@ const BELLA_CONFIG = {
     ]
   },
   about: {
+    image: "images/204A5861.JPG",
+    gallery: [
+      "images/204A583745.JPG",
+      "images/204A5841.JPG",
+      "images/204A5861.JPG",
+      "images/204A5877 (2).JPG"
+    ],
     pullQuote: "Craft is the foundation. Vision is the goal.",
     body: [
       "Bella Training Center was founded on a single belief: that creative skill, when taught with intention, changes lives. We offer intensive, hands-on training across the full spectrum of visual arts and media production.",
@@ -122,7 +129,7 @@ const BELLA_CONFIG = {
       name: "Computer Skills",
       tagline: "The tools behind every creative field.",
       description: "Build the technical foundation that powers modern creative work — from file management to software fluency.",
-      image: "images/204A5841.JPG"
+      image: "images/204A5877 (2).JPG"
     }
   ],
   features: [
