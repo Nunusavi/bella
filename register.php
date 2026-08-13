@@ -37,8 +37,7 @@ if (!file_exists($htaccessUploads)) {
 }
 
 // ------------------ Helper Functions ------------------
-function loadRegistrations($file)
-{
+function loadRegistrations($file) {
     $json = file_get_contents($file);
     if ($json === false) {
         error_log('Failed to read registrations file: ' . $file);
@@ -52,8 +51,7 @@ function loadRegistrations($file)
     return $data ?? [];
 }
 
-function saveRegistrations($file, $data)
-{
+function saveRegistrations($file, $data) {
     $json = json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
     $fp = fopen($file, 'c');
     if ($fp === false) {
@@ -73,13 +71,11 @@ function saveRegistrations($file, $data)
     return false;
 }
 
-function generateSecureId()
-{
+function generateSecureId() {
     return 'reg_' . bin2hex(random_bytes(12)); // 24 hex chars + prefix
 }
 
-function logError($message)
-{
+function logError($message) {
     error_log('[register.php] ' . $message);
 }
 
@@ -87,9 +83,7 @@ function logError($message)
  * Resize and crop image to exact dimensions (3:4 ratio)
  * Handles transparency for PNG/GIF
  */
-function cropTo3x4($sourcePath, $destPath, $targetWidth = 600, $targetHeight = 800, $quality = 85)
-{
-    // Check if GD is available
+function cropTo3x4($sourcePath, $destPath, $targetWidth = 600, $targetHeight = 800, $quality = 85) {
     if (!function_exists('imagecreatetruecolor')) {
         return 'GD library is not available.';
     }
@@ -102,34 +96,24 @@ function cropTo3x4($sourcePath, $destPath, $targetWidth = 600, $targetHeight = 8
 
     $src = null;
     switch ($type) {
-        case IMAGETYPE_JPEG:
-            $src = @imagecreatefromjpeg($sourcePath);
-            break;
-        case IMAGETYPE_PNG:
-            $src = @imagecreatefrompng($sourcePath);
-            break;
-        case IMAGETYPE_GIF:
-            $src = @imagecreatefromgif($sourcePath);
-            break;
-        default:
-            return 'Unsupported image type.';
+        case IMAGETYPE_JPEG: $src = @imagecreatefromjpeg($sourcePath); break;
+        case IMAGETYPE_PNG:  $src = @imagecreatefrompng($sourcePath); break;
+        case IMAGETYPE_GIF:  $src = @imagecreatefromgif($sourcePath); break;
+        default: return 'Unsupported image type.';
     }
     if (!$src) {
         return 'Failed to load image.';
     }
 
-    // Target aspect ratio: 3:4 (width:height)
     $targetRatio = $targetWidth / $targetHeight;
     $srcRatio = $w / $h;
 
     if ($srcRatio > $targetRatio) {
-        // Source is wider: crop width
         $newW = $h * $targetRatio;
         $newH = $h;
         $srcX = ($w - $newW) / 2;
         $srcY = 0;
     } else {
-        // Source is taller: crop height
         $newW = $w;
         $newH = $w / $targetRatio;
         $srcX = 0;
@@ -142,7 +126,6 @@ function cropTo3x4($sourcePath, $destPath, $targetWidth = 600, $targetHeight = 8
         return 'Failed to create destination image.';
     }
 
-    // Preserve transparency for PNG/GIF (fill white background)
     $white = imagecolorallocate($thumb, 255, 255, 255);
     imagefill($thumb, 0, 0, $white);
 
@@ -166,9 +149,7 @@ function cropTo3x4($sourcePath, $destPath, $targetWidth = 600, $targetHeight = 8
 /**
  * Resize image to a maximum dimension and save as JPEG
  */
-function resizeImageToMax($sourcePath, $destPath, $maxDim = 1200, $quality = 85)
-{
-    // Check if GD is available
+function resizeImageToMax($sourcePath, $destPath, $maxDim = 1200, $quality = 85) {
     if (!function_exists('imagecreatetruecolor')) {
         return 'GD library is not available.';
     }
@@ -181,23 +162,15 @@ function resizeImageToMax($sourcePath, $destPath, $maxDim = 1200, $quality = 85)
 
     $src = null;
     switch ($type) {
-        case IMAGETYPE_JPEG:
-            $src = @imagecreatefromjpeg($sourcePath);
-            break;
-        case IMAGETYPE_PNG:
-            $src = @imagecreatefrompng($sourcePath);
-            break;
-        case IMAGETYPE_GIF:
-            $src = @imagecreatefromgif($sourcePath);
-            break;
-        default:
-            return 'Unsupported image type.';
+        case IMAGETYPE_JPEG: $src = @imagecreatefromjpeg($sourcePath); break;
+        case IMAGETYPE_PNG:  $src = @imagecreatefrompng($sourcePath); break;
+        case IMAGETYPE_GIF:  $src = @imagecreatefromgif($sourcePath); break;
+        default: return 'Unsupported image type.';
     }
     if (!$src) {
         return 'Failed to load image.';
     }
 
-    // Calculate new dimensions
     if ($w > $maxDim || $h > $maxDim) {
         $ratio = $w / $h;
         if ($ratio > 1) {
@@ -218,7 +191,6 @@ function resizeImageToMax($sourcePath, $destPath, $maxDim = 1200, $quality = 85)
         return 'Failed to create destination image.';
     }
 
-    // Fill white background
     $white = imagecolorallocate($resized, 255, 255, 255);
     imagefill($resized, 0, 0, $white);
 
@@ -381,7 +353,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             continue;
         }
 
-        // Determine MIME type using Fileinfo if available, else fallback to getimagesize
+        // Determine MIME type
         if (function_exists('finfo_open')) {
             $finfo = finfo_open(FILEINFO_MIME_TYPE);
             $mime = finfo_file($finfo, $file['tmp_name']);
@@ -396,7 +368,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             continue;
         }
 
-        // Additional integrity check using getimagesize (always available with GD or not)
+        // Additional integrity check
         $imgInfo = @getimagesize($file['tmp_name']);
         if ($imgInfo === false) {
             $fileErrors[] = ucfirst(str_replace('_', ' ', $field)) . ' is not a valid image.';
@@ -450,19 +422,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($result !== true) {
-            // If GD is missing, the functions return 'GD library is not available.'
+            // If GD is missing, fallback to moving file as-is
             if (strpos($result, 'GD library is not available') !== false) {
-                // Fallback: move the uploaded file as-is (no cropping/resizing)
                 if (move_uploaded_file($tmp, $dest)) {
                     $uploadedPaths[$field] = 'uploads/registrations/' . $regId . '/' . $filename;
-                    // Note: the file may not be .jpg if original was PNG/GIF,
-                    // but it will still be a valid image and the extension is consistent with the content.
-                    continue; // skip error handling for this file
+                    continue;
                 } else {
                     $processingErrors[] = ucfirst(str_replace('_', ' ', $field)) . ': Failed to move file.';
                 }
             } else {
-                // Other processing error (e.g., invalid image, failed resize)
                 $processingErrors[] = ucfirst(str_replace('_', ' ', $field)) . ': ' . $result;
             }
         } else {
@@ -517,82 +485,514 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
-        /* ... existing styles ... */
+    /* ---- original registration styles ---- */
+    .register-hero {
+        min-height: 40vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 6rem 1.5rem 3rem;
+        position: relative;
+        background: #0b0a0a;
+    }
 
-        /* Toast notification styles */
-        .toast-container {
-            position: fixed;
-            bottom: 24px;
-            right: 24px;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            pointer-events: none;
+    .register-hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(ellipse at 30% 20%, rgba(184, 142, 77, 0.08) 0%, transparent 70%), radial-gradient(ellipse at 70% 80%, rgba(184, 142, 77, 0.05) 0%, transparent 60%);
+        pointer-events: none;
+    }
+
+    .register-hero-content {
+        position: relative;
+        z-index: 2;
+    }
+
+    .register-hero .hero-overline {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.75rem;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: #b88e4d;
+        display: inline-block;
+        margin-bottom: 0.75rem;
+        border: 1px solid rgba(184, 142, 77, 0.25);
+        padding: 0.35rem 1.2rem;
+        border-radius: 100px;
+    }
+
+    .register-hero h1 {
+        font-family: 'Cormorant Garamond', serif;
+        font-weight: 700;
+        font-size: clamp(2.4rem, 10vw, 5rem);
+        line-height: 1.05;
+        letter-spacing: -0.02em;
+        color: #f5ede4;
+        margin-bottom: 0.5rem;
+    }
+
+    .register-hero h1 em {
+        font-style: italic;
+        color: #b88e4d;
+    }
+
+    .register-hero .hero-sub {
+        font-family: 'Inter', sans-serif;
+        font-weight: 300;
+        font-size: 1.1rem;
+        color: rgba(245, 237, 228, 0.6);
+        max-width: 500px;
+        margin: 0 auto;
+        letter-spacing: 0.02em;
+    }
+
+    .wizard-container {
+        background: #0f0e0e;
+        padding: 3rem 0 5rem;
+    }
+
+    .wizard-steps {
+        display: flex;
+        justify-content: center;
+        gap: 0.5rem;
+        margin-bottom: 3.5rem;
+        flex-wrap: wrap;
+    }
+
+    .wizard-step-indicator {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: rgba(245, 237, 228, 0.25);
+        transition: color 0.3s ease;
+    }
+
+    .wizard-step-indicator .step-num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(245, 237, 228, 0.12);
+        font-family: 'DM Mono', monospace;
+        font-size: 0.75rem;
+        color: rgba(245, 237, 228, 0.25);
+        transition: all 0.3s ease;
+    }
+
+    .wizard-step-indicator.active .step-num {
+        border-color: #b88e4d;
+        color: #f5ede4;
+        background: rgba(184, 142, 77, 0.12);
+    }
+
+    .wizard-step-indicator.active {
+        color: #f5ede4;
+    }
+
+    .wizard-step-indicator.done .step-num {
+        border-color: #b88e4d;
+        color: #b88e4d;
+        background: rgba(184, 142, 77, 0.08);
+    }
+
+    .wizard-step-indicator.done {
+        color: rgba(245, 237, 228, 0.5);
+    }
+
+    .wizard-step-indicator .step-label {
+        display: none;
+    }
+
+    @media (min-width: 640px) {
+        .wizard-step-indicator .step-label {
+            display: inline;
+        }
+    }
+
+    .wizard-panel {
+        display: none;
+        animation: fadeSlideUp 0.45s ease forwards;
+    }
+
+    .wizard-panel.active {
+        display: block;
+    }
+
+    @keyframes fadeSlideUp {
+        0% {
+            opacity: 0;
+            transform: translateY(18px);
         }
 
-        .toast {
-            pointer-events: auto;
-            background: #1a1818;
-            border: 1px solid #2a2626;
-            border-radius: 8px;
-            padding: 14px 20px;
-            font-family: 'Inter', sans-serif;
-            font-size: 0.9rem;
-            color: #f5ede4;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            min-width: 260px;
-            max-width: 360px;
-            animation: toastIn 0.3s ease forwards, toastOut 0.3s ease 4.7s forwards;
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .wizard-panel .panel-title {
+        font-family: 'Cormorant Garamond', serif;
+        font-weight: 600;
+        font-size: 1.8rem;
+        color: #f5ede4;
+        margin-bottom: 0.25rem;
+    }
+
+    .wizard-panel .panel-desc {
+        font-family: 'Inter', sans-serif;
+        font-weight: 300;
+        color: rgba(245, 237, 228, 0.5);
+        font-size: 0.95rem;
+        margin-bottom: 2rem;
+    }
+
+    .register-form .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .register-form label {
+        display: block;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: rgba(245, 237, 228, 0.5);
+        margin-bottom: 0.35rem;
+    }
+
+    .register-form label .required {
+        color: #b88e4d;
+        margin-left: 0.1rem;
+    }
+
+    .register-form input,
+    .register-form select,
+    .register-form textarea {
+        width: 100%;
+        padding: 0.85rem 1rem;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 8px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.95rem;
+        color: #f5ede4;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        outline: none;
+    }
+
+    .register-form input:focus,
+    .register-form select:focus,
+    .register-form textarea:focus {
+        border-color: rgba(184, 142, 77, 0.5);
+        box-shadow: 0 0 0 3px rgba(184, 142, 77, 0.08);
+    }
+
+    .register-form input::placeholder,
+    .register-form textarea::placeholder {
+        color: rgba(245, 237, 228, 0.2);
+    }
+
+    .register-form select {
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23b88e4d' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 1rem center;
+        cursor: pointer;
+    }
+
+    .register-form select option {
+        background: #1a1818;
+        color: #f5ede4;
+    }
+
+    .register-form .form-row {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    @media (min-width: 640px) {
+        .register-form .form-row {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .wizard-nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 2.5rem;
+        padding-top: 2rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.04);
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .wizard-nav .btn {
+        font-family: 'Inter', sans-serif;
+        font-weight: 500;
+        font-size: 0.85rem;
+        padding: 0.75rem 2rem;
+        border-radius: 100px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.25s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        background: transparent;
+        color: rgba(245, 237, 228, 0.5);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .wizard-nav .btn:hover {
+        background: rgba(255, 255, 255, 0.04);
+        color: #f5ede4;
+    }
+
+    .wizard-nav .btn-primary {
+        background: #b88e4d;
+        color: #0b0a0a;
+        border-color: #b88e4d;
+    }
+
+    .wizard-nav .btn-primary:hover {
+        background: #c9a15e;
+        border-color: #c9a15e;
+        color: #0b0a0a;
+    }
+
+    .wizard-nav .btn-primary:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+        pointer-events: none;
+    }
+
+    .wizard-nav .btn-secondary {
+        background: transparent;
+        color: rgba(245, 237, 228, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .wizard-nav .btn-secondary:hover {
+        background: rgba(255, 255, 255, 0.04);
+        color: #f5ede4;
+    }
+
+    .review-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+        background: rgba(255, 255, 255, 0.02);
+        border-radius: 12px;
+        padding: 1.75rem;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+    }
+
+    @media (min-width: 640px) {
+        .review-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+    }
+
+    .review-item {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        padding-bottom: 0.75rem;
+    }
+
+    .review-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .review-item .review-label {
+        font-family: 'DM Mono', monospace;
+        font-size: 0.6rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: rgba(245, 237, 228, 0.3);
+        display: block;
+        margin-bottom: 0.15rem;
+    }
+
+    .review-item .review-value {
+        font-family: 'Inter', sans-serif;
+        font-weight: 400;
+        color: #f5ede4;
+        font-size: 1rem;
+    }
+
+    .form-feedback {
+        margin-top: 1.5rem;
+        padding: 1rem 1.25rem;
+        border-radius: 8px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.9rem;
+        display: none;
+    }
+
+    .form-feedback.success {
+        display: block;
+        background: rgba(184, 142, 77, 0.08);
+        border: 1px solid rgba(184, 142, 77, 0.2);
+        color: #b88e4d;
+    }
+
+    .form-feedback.error {
+        display: block;
+        background: rgba(220, 80, 80, 0.08);
+        border: 1px solid rgba(220, 80, 80, 0.2);
+        color: #dc6a6a;
+    }
+
+    .btn-spinner {
+        display: none;
+        width: 18px;
+        height: 18px;
+        border: 2px solid rgba(11, 10, 10, 0.15);
+        border-top-color: #0b0a0a;
+        border-radius: 50%;
+        animation: spin 0.7s linear infinite;
+    }
+
+    .btn-spinner.active {
+        display: inline-block;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .wizard-nav .btn-primary.loading .btn-label {
+        display: none;
+    }
+
+    .wizard-nav .btn-primary.loading .btn-spinner {
+        display: inline-block;
+    }
+
+    .file-upload-hint {
+        font-size: 0.75rem;
+        color: rgba(245, 237, 228, 0.3);
+        margin-top: 4px;
+    }
+
+    .form-group .file-preview {
+        margin-top: 8px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .form-group .file-preview img {
+        max-width: 100px;
+        border-radius: 4px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* Additional styles for honeypot and form errors */
+    .form-honeypot {
+        position: absolute;
+        left: -9999px;
+        opacity: 0;
+        height: 0;
+        width: 0;
+        overflow: hidden;
+    }
+
+    .form-error {
+        display: none;
+        color: #dc6a6a;
+        font-size: 0.8rem;
+        margin-top: 4px;
+    }
+
+    /* Toast notification styles */
+    .toast-container {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 1000;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        pointer-events: none;
+    }
+
+    .toast {
+        pointer-events: auto;
+        background: #1a1818;
+        border: 1px solid #2a2626;
+        border-radius: 8px;
+        padding: 14px 20px;
+        font-family: 'Inter', sans-serif;
+        font-size: 0.9rem;
+        color: #f5ede4;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 260px;
+        max-width: 360px;
+        animation: toastIn 0.3s ease forwards, toastOut 0.3s ease 4.7s forwards;
+    }
+
+    .toast.success {
+        border-left: 4px solid #b88e4d;
+    }
+
+    .toast.success .toast-icon {
+        color: #b88e4d;
+    }
+
+    .toast.error {
+        border-left: 4px solid #dc6a6a;
+    }
+
+    .toast.error .toast-icon {
+        color: #dc6a6a;
+    }
+
+    .toast-icon {
+        font-size: 1.2rem;
+        line-height: 1;
+    }
+
+    @keyframes toastIn {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
         }
 
-        .toast.success {
-            border-left: 4px solid #b88e4d;
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    @keyframes toastOut {
+        from {
+            opacity: 1;
+            transform: translateY(0);
         }
 
-        .toast.success .toast-icon {
-            color: #b88e4d;
+        to {
+            opacity: 0;
+            transform: translateY(16px);
         }
-
-        .toast.error {
-            border-left: 4px solid #dc6a6a;
-        }
-
-        .toast.error .toast-icon {
-            color: #dc6a6a;
-        }
-
-        .toast-icon {
-            font-size: 1.2rem;
-            line-height: 1;
-        }
-
-        @keyframes toastIn {
-            from {
-                opacity: 0;
-                transform: translateY(16px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-
-        @keyframes toastOut {
-            from {
-                opacity: 1;
-                transform: translateY(0);
-            }
-
-            to {
-                opacity: 0;
-                transform: translateY(16px);
-            }
-        }
+    }
     </style>
 </head>
 
@@ -907,7 +1307,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     class="btn-label">Submit Application</span><span
                                     class="btn-spinner"></span></button>
                         </div>
-                        <!-- The old feedback div is kept hidden; we now use toasts instead -->
+                        <!-- Hidden feedback (not used; toasts replace it) -->
                         <div class="form-feedback" id="form-feedback" role="alert" aria-live="polite"
                             style="display:none;"></div>
                     </div>
@@ -951,390 +1351,389 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </footer>
 
     <script>
-        // Nav & footer year (simplified)
-        (function() {
-            const hamburger = document.querySelector('.nav-hamburger');
-            const overlay = document.querySelector('.nav-overlay');
-            const closeBtn = document.querySelector('.nav-overlay-close');
-            if (hamburger && overlay && closeBtn) {
-                const open = () => {
-                    overlay.classList.add('open');
-                    hamburger.setAttribute('aria-expanded', 'true');
-                    document.body.style.overflow = 'hidden';
-                };
-                const close = () => {
-                    overlay.classList.remove('open');
-                    hamburger.setAttribute('aria-expanded', 'false');
-                    document.body.style.overflow = '';
-                };
-                hamburger.addEventListener('click', open);
-                closeBtn.addEventListener('click', close);
-                overlay.addEventListener('click', (e) => {
-                    if (e.target === overlay) close();
-                });
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === 'Escape' && overlay.classList.contains('open')) close();
-                });
+    // Nav & footer year (simplified)
+    (function() {
+        const hamburger = document.querySelector('.nav-hamburger');
+        const overlay = document.querySelector('.nav-overlay');
+        const closeBtn = document.querySelector('.nav-overlay-close');
+        if (hamburger && overlay && closeBtn) {
+            const open = () => {
+                overlay.classList.add('open');
+                hamburger.setAttribute('aria-expanded', 'true');
+                document.body.style.overflow = 'hidden';
+            };
+            const close = () => {
+                overlay.classList.remove('open');
+                hamburger.setAttribute('aria-expanded', 'false');
+                document.body.style.overflow = '';
+            };
+            hamburger.addEventListener('click', open);
+            closeBtn.addEventListener('click', close);
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) close();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && overlay.classList.contains('open')) close();
+            });
+        }
+        document.getElementById('footer-year').textContent = new Date().getFullYear();
+    })();
+
+    // Device detection for capture attribute
+    (function setCapture() {
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (!isMobile) {
+            document.querySelectorAll('input[type="file"][capture]').forEach(el => el.removeAttribute('capture'));
+        }
+    })();
+
+    // File preview with size/type validation
+    document.querySelectorAll('input[type="file"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const preview = document.getElementById('preview_' + this.id);
+            const errorEl = this.closest('.form-group').querySelector('.form-error');
+            const maxSize = 5 * 1024 * 1024;
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+
+            if (preview) preview.innerHTML = '';
+            if (errorEl) {
+                errorEl.textContent = '';
+                errorEl.style.display = 'none';
             }
-            document.getElementById('footer-year').textContent = new Date().getFullYear();
-        })();
 
-        // Device detection for capture attribute
-        (function setCapture() {
-            const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-            if (!isMobile) {
-                document.querySelectorAll('input[type="file"][capture]').forEach(el => el.removeAttribute('capture'));
+            if (this.files && this.files[0]) {
+                const file = this.files[0];
+
+                if (file.size > maxSize) {
+                    if (errorEl) {
+                        errorEl.textContent = 'File must be smaller than 5MB.';
+                        errorEl.style.display = 'block';
+                    }
+                    this.value = '';
+                    return;
+                }
+
+                if (!allowedTypes.includes(file.type)) {
+                    if (errorEl) {
+                        errorEl.textContent = 'Only JPG, PNG, or GIF images are allowed.';
+                        errorEl.style.display = 'block';
+                    }
+                    this.value = '';
+                    return;
+                }
+
+                if (preview) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.style.maxWidth = '100px';
+                        img.style.borderRadius = '4px';
+                        preview.appendChild(img);
+                    };
+                    reader.readAsDataURL(file);
+                }
             }
-        })();
+        });
+    });
 
-        // File preview with size/type validation
-        document.querySelectorAll('input[type="file"]').forEach(input => {
-            input.addEventListener('change', function() {
-                const preview = document.getElementById('preview_' + this.id);
-                const errorEl = this.closest('.form-group').querySelector('.form-error');
-                const maxSize = 5 * 1024 * 1024;
-                const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+    // Toast function
+    function showToast(message, type = 'success') {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        toast.setAttribute('role', 'alert');
+        const icon = type === 'success' ? '✓' : '⚠';
+        toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
+        container.appendChild(toast);
+        setTimeout(() => {
+            toast.remove();
+        }, 5000);
+    }
 
-                if (preview) preview.innerHTML = '';
+    // Wizard logic (unchanged except submit handler)
+    (function wizard() {
+        const panels = document.querySelectorAll('.wizard-panel');
+        const indicators = document.querySelectorAll('.wizard-step-indicator');
+        const form = document.getElementById('register-form');
+        const reviewGrid = document.getElementById('review-grid');
+
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        function showStep(step) {
+            panels.forEach((p, i) => {
+                p.classList.toggle('active', (i + 1) === step);
+            });
+            indicators.forEach((ind, i) => {
+                const num = i + 1;
+                ind.classList.remove('active', 'done');
+                if (num === step) ind.classList.add('active');
+                else if (num < step) ind.classList.add('done');
+            });
+            const prog = document.querySelector('.wizard-steps');
+            if (prog) prog.setAttribute('aria-valuenow', step);
+            currentStep = step;
+            document.querySelector('.wizard-container').scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+
+        function getFormData() {
+            const fd = new FormData(form);
+            const obj = {};
+            for (const [key, val] of fd.entries()) {
+                if (key === 'website' || key === 'csrf_token') continue;
+                obj[key] = typeof val === 'string' ? val.trim() : val;
+            }
+            return obj;
+        }
+
+        function populateReview() {
+            const data = getFormData();
+            const fileInputs = ['student_photo', 'id_front', 'id_back'];
+            fileInputs.forEach(f => {
+                const el = document.getElementById(f);
+                if (el && el.files && el.files[0]) {
+                    data[f] = el.files[0].name;
+                } else {
+                    data[f] = '—';
+                }
+            });
+
+            const labels = {
+                full_name: 'Full Name',
+                email: 'Email',
+                phone: 'Phone',
+                dob: 'Date of Birth',
+                gender: 'Gender',
+                nationality: 'Nationality',
+                prev_edu: 'Education Level',
+                institution: 'Institution',
+                grad_year: 'Graduation Year',
+                major: 'Field of Study',
+                program: 'Program of Interest',
+                schedule: 'Preferred Schedule',
+                goals: 'Creative Goals',
+                fyda_id: 'Fyda ID',
+                student_photo: 'Student Photo',
+                id_front: 'ID Front',
+                id_back: 'ID Back'
+            };
+            let html = '';
+            for (const [key, label] of Object.entries(labels)) {
+                const val = data[key] || '—';
+                html +=
+                    `<div class="review-item"><span class="review-label">${label}</span><span class="review-value">${escapeHtml(val)}</span></div>`;
+            }
+            reviewGrid.innerHTML = html;
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function setFieldError(el, message) {
+            const errorEl = el.closest('.form-group')?.querySelector('.form-error');
+            if (message) {
+                el.style.borderColor = '#dc6a6a';
+                if (errorEl) {
+                    errorEl.textContent = message;
+                    errorEl.style.display = 'block';
+                }
+            } else {
+                el.style.borderColor = '';
                 if (errorEl) {
                     errorEl.textContent = '';
                     errorEl.style.display = 'none';
                 }
+            }
+        }
 
-                if (this.files && this.files[0]) {
-                    const file = this.files[0];
+        function validateStep(step) {
+            const panel = document.querySelector(`.wizard-panel[data-panel="${step}"]`);
+            if (!panel) return true;
+            const required = panel.querySelectorAll('[required]');
+            let valid = true;
 
+            required.forEach(el => {
+                let val;
+                if (el.type === 'file') {
+                    val = el.files.length ? el.files[0].name : '';
+                } else {
+                    val = el.value.trim();
+                }
+
+                if (!val) {
+                    setFieldError(el, 'This field is required.');
+                    valid = false;
+                    return;
+                } else {
+                    setFieldError(el, '');
+                }
+
+                if (el.type === 'email' && val) {
+                    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!re.test(val)) {
+                        setFieldError(el, 'Please enter a valid email address.');
+                        valid = false;
+                    }
+                }
+
+                if (el.id === 'fyda_id' && val) {
+                    if (!/^[0-9]{16}$/.test(val)) {
+                        setFieldError(el, 'Must be exactly 16 digits.');
+                        valid = false;
+                    }
+                }
+
+                if (el.type === 'file' && el.files.length > 0) {
+                    const file = el.files[0];
+                    const maxSize = 5 * 1024 * 1024;
+                    const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
                     if (file.size > maxSize) {
-                        if (errorEl) {
-                            errorEl.textContent = 'File must be smaller than 5MB.';
-                            errorEl.style.display = 'block';
-                        }
-                        this.value = '';
-                        return;
+                        setFieldError(el, 'File must be smaller than 5MB.');
+                        valid = false;
+                    } else if (!allowedTypes.includes(file.type)) {
+                        setFieldError(el, 'Only JPG, PNG, or GIF images are allowed.');
+                        valid = false;
                     }
+                }
+            });
 
-                    if (!allowedTypes.includes(file.type)) {
-                        if (errorEl) {
-                            errorEl.textContent = 'Only JPG, PNG, or GIF images are allowed.';
-                            errorEl.style.display = 'block';
-                        }
-                        this.value = '';
-                        return;
+            const dob = document.getElementById('dob');
+            if (dob && dob.value) {
+                const birth = new Date(dob.value);
+                const now = new Date();
+                const age = (now - birth) / (365.25 * 24 * 60 * 60 * 1000);
+                if (age < 16) {
+                    setFieldError(dob, 'You must be at least 16 years old.');
+                    valid = false;
+                } else {
+                    setFieldError(dob, '');
+                }
+            }
+
+            return valid;
+        }
+
+        document.querySelectorAll('.wizard-next').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                const next = parseInt(this.dataset.next, 10);
+                if (!validateStep(currentStep)) return;
+                if (next <= totalSteps) {
+                    showStep(next);
+                    if (next === 4) populateReview();
+                }
+            });
+        });
+
+        document.querySelectorAll('.wizard-prev').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const prev = parseInt(this.dataset.prev, 10);
+                if (prev >= 1) showStep(prev);
+            });
+        });
+
+        document.querySelectorAll('.register-form [required]').forEach(el => {
+            el.addEventListener('blur', function() {
+                const val = this.type === 'file' ? (this.files.length ? this.files[0].name : '') :
+                    this.value.trim();
+                if (!val) {
+                    setFieldError(this, 'This field is required.');
+                    return;
+                } else {
+                    setFieldError(this, '');
+                }
+                if (this.type === 'email' && val) {
+                    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                    if (!re.test(val)) {
+                        setFieldError(this, 'Please enter a valid email address.');
                     }
-
-                    if (preview) {
-                        const reader = new FileReader();
-                        reader.onload = function(e) {
-                            const img = document.createElement('img');
-                            img.src = e.target.result;
-                            img.style.maxWidth = '100px';
-                            img.style.borderRadius = '4px';
-                            preview.appendChild(img);
-                        };
-                        reader.readAsDataURL(file);
+                }
+                if (this.id === 'fyda_id' && val) {
+                    if (!/^[0-9]{16}$/.test(val)) {
+                        setFieldError(this, 'Must be exactly 16 digits.');
                     }
                 }
             });
         });
 
-        // Toast function
-        function showToast(message, type = 'success') {
-            const container = document.getElementById('toast-container');
-            const toast = document.createElement('div');
-            toast.className = `toast ${type}`;
-            toast.setAttribute('role', 'alert');
-            const icon = type === 'success' ? '✓' : '⚠';
-            toast.innerHTML = `<span class="toast-icon">${icon}</span><span>${message}</span>`;
-            container.appendChild(toast);
-            // Remove after 5 seconds (matches CSS animation duration)
-            setTimeout(() => {
-                toast.remove();
-            }, 5000);
-        }
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
 
-        // Wizard logic (unchanged except submit handler)
-        (function wizard() {
-            const panels = document.querySelectorAll('.wizard-panel');
-            const indicators = document.querySelectorAll('.wizard-step-indicator');
-            const form = document.getElementById('register-form');
-            const reviewGrid = document.getElementById('review-grid');
-
-            let currentStep = 1;
-            const totalSteps = 4;
-
-            function showStep(step) {
-                panels.forEach((p, i) => {
-                    p.classList.toggle('active', (i + 1) === step);
-                });
-                indicators.forEach((ind, i) => {
-                    const num = i + 1;
-                    ind.classList.remove('active', 'done');
-                    if (num === step) ind.classList.add('active');
-                    else if (num < step) ind.classList.add('done');
-                });
-                const prog = document.querySelector('.wizard-steps');
-                if (prog) prog.setAttribute('aria-valuenow', step);
-                currentStep = step;
-                document.querySelector('.wizard-container').scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
+            let allValid = true;
+            for (let s = 1; s <= 4; s++) {
+                if (!validateStep(s)) allValid = false;
             }
-
-            function getFormData() {
-                const fd = new FormData(form);
-                const obj = {};
-                for (const [key, val] of fd.entries()) {
-                    if (key === 'website' || key === 'csrf_token') continue;
-                    obj[key] = typeof val === 'string' ? val.trim() : val;
-                }
-                return obj;
-            }
-
-            function populateReview() {
-                const data = getFormData();
-                const fileInputs = ['student_photo', 'id_front', 'id_back'];
-                fileInputs.forEach(f => {
-                    const el = document.getElementById(f);
-                    if (el && el.files && el.files[0]) {
-                        data[f] = el.files[0].name;
-                    } else {
-                        data[f] = '—';
-                    }
-                });
-
-                const labels = {
-                    full_name: 'Full Name',
-                    email: 'Email',
-                    phone: 'Phone',
-                    dob: 'Date of Birth',
-                    gender: 'Gender',
-                    nationality: 'Nationality',
-                    prev_edu: 'Education Level',
-                    institution: 'Institution',
-                    grad_year: 'Graduation Year',
-                    major: 'Field of Study',
-                    program: 'Program of Interest',
-                    schedule: 'Preferred Schedule',
-                    goals: 'Creative Goals',
-                    fyda_id: 'Fyda ID',
-                    student_photo: 'Student Photo',
-                    id_front: 'ID Front',
-                    id_back: 'ID Back'
-                };
-                let html = '';
-                for (const [key, label] of Object.entries(labels)) {
-                    const val = data[key] || '—';
-                    html +=
-                        `<div class="review-item"><span class="review-label">${label}</span><span class="review-value">${escapeHtml(val)}</span></div>`;
-                }
-                reviewGrid.innerHTML = html;
-            }
-
-            function escapeHtml(str) {
-                const div = document.createElement('div');
-                div.textContent = str;
-                return div.innerHTML;
-            }
-
-            function setFieldError(el, message) {
-                const errorEl = el.closest('.form-group')?.querySelector('.form-error');
-                if (message) {
-                    el.style.borderColor = '#dc6a6a';
-                    if (errorEl) {
-                        errorEl.textContent = message;
-                        errorEl.style.display = 'block';
-                    }
-                } else {
-                    el.style.borderColor = '';
-                    if (errorEl) {
-                        errorEl.textContent = '';
-                        errorEl.style.display = 'none';
-                    }
-                }
-            }
-
-            function validateStep(step) {
-                const panel = document.querySelector(`.wizard-panel[data-panel="${step}"]`);
-                if (!panel) return true;
-                const required = panel.querySelectorAll('[required]');
-                let valid = true;
-
-                required.forEach(el => {
-                    let val;
-                    if (el.type === 'file') {
-                        val = el.files.length ? el.files[0].name : '';
-                    } else {
-                        val = el.value.trim();
-                    }
-
-                    if (!val) {
-                        setFieldError(el, 'This field is required.');
-                        valid = false;
-                        return;
-                    } else {
-                        setFieldError(el, '');
-                    }
-
-                    if (el.type === 'email' && val) {
-                        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                        if (!re.test(val)) {
-                            setFieldError(el, 'Please enter a valid email address.');
-                            valid = false;
-                        }
-                    }
-
-                    if (el.id === 'fyda_id' && val) {
-                        if (!/^[0-9]{16}$/.test(val)) {
-                            setFieldError(el, 'Must be exactly 16 digits.');
-                            valid = false;
-                        }
-                    }
-
-                    if (el.type === 'file' && el.files.length > 0) {
-                        const file = el.files[0];
-                        const maxSize = 5 * 1024 * 1024;
-                        const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
-                        if (file.size > maxSize) {
-                            setFieldError(el, 'File must be smaller than 5MB.');
-                            valid = false;
-                        } else if (!allowedTypes.includes(file.type)) {
-                            setFieldError(el, 'Only JPG, PNG, or GIF images are allowed.');
-                            valid = false;
-                        }
-                    }
-                });
-
-                const dob = document.getElementById('dob');
-                if (dob && dob.value) {
-                    const birth = new Date(dob.value);
-                    const now = new Date();
-                    const age = (now - birth) / (365.25 * 24 * 60 * 60 * 1000);
-                    if (age < 16) {
-                        setFieldError(dob, 'You must be at least 16 years old.');
-                        valid = false;
-                    } else {
-                        setFieldError(dob, '');
-                    }
-                }
-
-                return valid;
-            }
-
-            document.querySelectorAll('.wizard-next').forEach(btn => {
-                btn.addEventListener('click', function(e) {
-                    const next = parseInt(this.dataset.next, 10);
-                    if (!validateStep(currentStep)) return;
-                    if (next <= totalSteps) {
-                        showStep(next);
-                        if (next === 4) populateReview();
-                    }
-                });
-            });
-
-            document.querySelectorAll('.wizard-prev').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const prev = parseInt(this.dataset.prev, 10);
-                    if (prev >= 1) showStep(prev);
-                });
-            });
-
-            document.querySelectorAll('.register-form [required]').forEach(el => {
-                el.addEventListener('blur', function() {
-                    const val = this.type === 'file' ? (this.files.length ? this.files[0].name : '') :
-                        this.value.trim();
-                    if (!val) {
-                        setFieldError(this, 'This field is required.');
-                        return;
-                    } else {
-                        setFieldError(this, '');
-                    }
-                    if (this.type === 'email' && val) {
-                        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-                        if (!re.test(val)) {
-                            setFieldError(this, 'Please enter a valid email address.');
-                        }
-                    }
-                    if (this.id === 'fyda_id' && val) {
-                        if (!/^[0-9]{16}$/.test(val)) {
-                            setFieldError(this, 'Must be exactly 16 digits.');
-                        }
-                    }
-                });
-            });
-
-            form.addEventListener('submit', function(e) {
-                e.preventDefault();
-
-                let allValid = true;
+            if (!allValid) {
                 for (let s = 1; s <= 4; s++) {
-                    if (!validateStep(s)) allValid = false;
-                }
-                if (!allValid) {
-                    for (let s = 1; s <= 4; s++) {
-                        const panel = document.querySelector(`.wizard-panel[data-panel="${s}"]`);
-                        const invalids = panel?.querySelectorAll('[required]');
-                        if (invalids) {
-                            let hasError = false;
-                            invalids.forEach(el => {
-                                let val = el.type === 'file' ? (el.files.length ? el.files[0].name :
-                                    '') : el.value.trim();
-                                if (!val || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-                                        val)) || (el.id === 'fyda_id' && !/^[0-9]{16}$/.test(val))) {
+                    const panel = document.querySelector(`.wizard-panel[data-panel="${s}"]`);
+                    const invalids = panel?.querySelectorAll('[required]');
+                    if (invalids) {
+                        let hasError = false;
+                        invalids.forEach(el => {
+                            let val = el.type === 'file' ? (el.files.length ? el.files[0].name :
+                                '') : el.value.trim();
+                            if (!val || (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+                                    val)) || (el.id === 'fyda_id' && !/^[0-9]{16}$/.test(val))) {
+                                hasError = true;
+                            }
+                            if (el.type === 'file' && el.files.length > 0) {
+                                const file = el.files[0];
+                                if (file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png',
+                                        'image/gif'
+                                    ].includes(file.type)) {
                                     hasError = true;
                                 }
-                                if (el.type === 'file' && el.files.length > 0) {
-                                    const file = el.files[0];
-                                    if (file.size > 5 * 1024 * 1024 || !['image/jpeg', 'image/png',
-                                            'image/gif'
-                                        ].includes(file.type)) {
-                                        hasError = true;
-                                    }
-                                }
-                            });
-                            if (hasError) {
-                                showStep(s);
-                                break;
                             }
+                        });
+                        if (hasError) {
+                            showStep(s);
+                            break;
                         }
                     }
-                    showToast('Please complete all required fields correctly.', 'error');
-                    return;
                 }
+                showToast('Please complete all required fields correctly.', 'error');
+                return;
+            }
 
-                const submitBtn = document.getElementById('register-submit');
-                submitBtn.classList.add('loading');
-                submitBtn.disabled = true;
+            const submitBtn = document.getElementById('register-submit');
+            submitBtn.classList.add('loading');
+            submitBtn.disabled = true;
 
-                const formData = new FormData(form);
+            const formData = new FormData(form);
 
-                fetch('register.php', {
-                        method: 'POST',
-                        body: formData
-                    })
-                    .then(res => res.json())
-                    .then(result => {
-                        submitBtn.classList.remove('loading');
-                        submitBtn.disabled = false;
-                        if (result.success) {
-                            showToast(result.message || '🎉 Registration successful!', 'success');
-                            form.reset();
-                            showStep(1);
-                            populateReview();
-                        } else {
-                            showToast(result.message || 'Something went wrong. Please try again.', 'error');
-                        }
-                    })
-                    .catch(err => {
-                        submitBtn.classList.remove('loading');
-                        submitBtn.disabled = false;
-                        showToast('Network error. Please check your connection.', 'error');
-                        console.error(err);
-                    });
-            });
+            fetch('register.php', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(res => res.json())
+                .then(result => {
+                    submitBtn.classList.remove('loading');
+                    submitBtn.disabled = false;
+                    if (result.success) {
+                        showToast(result.message || '🎉 Registration successful!', 'success');
+                        form.reset();
+                        showStep(1);
+                        populateReview();
+                    } else {
+                        showToast(result.message || 'Something went wrong. Please try again.', 'error');
+                    }
+                })
+                .catch(err => {
+                    submitBtn.classList.remove('loading');
+                    submitBtn.disabled = false;
+                    showToast('Network error. Please check your connection.', 'error');
+                    console.error(err);
+                });
+        });
 
-            showStep(1);
-        })();
+        showStep(1);
+    })();
     </script>
 
 </body>
