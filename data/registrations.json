@@ -1,1 +1,23 @@
-[]
+[
+    {
+        "full_name": "Nathan Mesfin",
+        "email": "nathanmesfin919@gmail.com",
+        "phone": "+251939902685",
+        "dob": "2005-03-13",
+        "gender": "Male",
+        "nationality": "ET",
+        "prev_edu": "Bachelor's Degree",
+        "institution": "St.merry's University College",
+        "grad_year": "2025",
+        "major": "Computer Science",
+        "program": "Graphic Design",
+        "schedule": "Evening",
+        "goals": "",
+        "fyda_id": "4197469359152879",
+        "id": "reg_6999d29e26e7c733b229413f",
+        "submitted_at": "2026-08-13 11:52:22",
+        "student_photo": "uploads\/registrations\/reg_6999d29e26e7c733b229413f\/photo.jpg",
+        "id_front": "uploads\/registrations\/reg_6999d29e26e7c733b229413f\/id_front.jpg",
+        "id_back": "uploads\/registrations\/reg_6999d29e26e7c733b229413f\/id_back.jpg"
+    }
+]
