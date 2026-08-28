@@ -301,10 +301,17 @@ function initEnrollForm() {
   const canvas = document.getElementById('captcha-canvas');
   const refreshBtn = document.getElementById('captcha-refresh');
 
+  const BLOG_API = 'https://blog.bellatrainingcenter.com/api';
+
   function loadCaptcha() {
-    fetch('captcha.php?action=new')
+    fetch(`${BLOG_API}/captcha/new`)
       .then(r => r.json())
-      .then(d => { if (canvas) renderCaptcha(canvas, d.a, d.b); })
+      .then(d => {
+        if (canvas) renderCaptcha(canvas, d.a, d.b);
+        // Store token for form submission
+        const tokenInput = document.getElementById('captcha-token');
+        if (tokenInput) tokenInput.value = d.token || '';
+      })
       .catch(() => { if (canvas) renderCaptchaFallback(canvas); });
   }
 
@@ -406,7 +413,7 @@ function initEnrollForm() {
     feedback.textContent = '';
 
     try {
-      const res = await fetch('save.php', { method: 'POST', body: new FormData(form) });
+      const res = await fetch(`${BLOG_API}/enroll`, { method: 'POST', body: new FormData(form) });
       const data = await res.json();
 
       if (data.success) {
