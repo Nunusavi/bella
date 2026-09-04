@@ -16,49 +16,49 @@ const BELLA_CONFIG = {
       //   image: "images/204A9452 (2).JPG",
       //   label: "Film",
       //   alt: "Cinematography students on set with camera equipment",
-      //   placeholder: "On-set cinematography — students with camera equipment and lighting rig"
+      //   placeholder: "On-set cinematography  students with camera equipment and lighting rig"
       // },
       // {
       //   image: "images/204A9510 (2).JPG",
       //   label: "Direction",
       //   alt: "Director working with cast on location",
-      //   placeholder: "Directing session — director with actors or crew on set or location"
+      //   placeholder: "Directing session  director with actors or crew on set or location"
       // },
       // {
       //   image: "images/204A9527 (2).JPG",
       //   label: "Design",
       //   alt: "Student working on graphic design project",
-      //   placeholder: "Design studio — student working on branding, layout, or typography project"
+      //   placeholder: "Design studio  student working on branding, layout, or typography project"
       // },
       // {
       //   image: "images/204A9536 (2).JPG",
       //   label: "Story",
       //   alt: "Writer working on screenplay or story",
-      //   placeholder: "Writing session — student at desk with screenplay, notebook, or script"
+      //   placeholder: "Writing session  student at desk with screenplay, notebook, or script"
       // },
       {
         image: "images/204A583745.JPG",
         label: "Production",
         alt: "Students collaborating during media production training",
-        placeholder: "Production workshop — students collaborating on film and media projects"
+        placeholder: "Production workshop  students collaborating on film and media projects"
       },
       {
         image: "images/bella.png",
         label: "Practice",
         alt: "Hands-on creative learning session in studio",
-        placeholder: "Studio practice — participants learning and refining creative techniques"
+        placeholder: "Studio practice  participants learning and refining creative techniques"
       },
       {
         image: "images/204A5861.JPG",
         label: "Mentorship",
         alt: "Mentor guiding students in a creative class",
-        placeholder: "Mentorship session — teacher and students refining creative work together"
+        placeholder: "Mentorship session  teacher and students refining creative work together"
       },
       {
         image: "images/204A5877 (2).JPG",
         label: "Creative",
         alt: "Creative student at work in a collaborative learning environment",
-        placeholder: "Creative learning — students building visual stories in a collaborative studio"
+        placeholder: "Creative learning  students building visual stories in a collaborative studio"
       }
     ]
   },
@@ -73,7 +73,7 @@ const BELLA_CONFIG = {
     pullQuote: "Craft is the foundation. Vision is the goal.",
     body: [
       "Bella Training Center was founded on a single belief: that creative skill, when taught with intention, changes lives. We offer intensive, hands-on training across the full spectrum of visual arts and media production.",
-      "Our programs are built for students who are serious about their craft — whether you're picking up a camera for the first time or refining a body of work already in progress."
+      "Our programs are built for students who are serious about their craft  whether you're picking up a camera for the first time or refining a body of work already in progress."
     ]
   },
   gallery: {
@@ -82,35 +82,35 @@ const BELLA_CONFIG = {
     items: [
       {
         src: "images/204A9452 (2).JPG",
-        alt: "Bella Training Center student work — cinematography"
+        alt: "Bella Training Center student work  cinematography"
       },
       {
         src: "images/204A9510 (2).JPG",
-        alt: "Bella Training Center student work — directing"
+        alt: "Bella Training Center student work  directing"
       },
       {
         src: "images/204A9527 (2).JPG",
-        alt: "Bella Training Center student work — design"
+        alt: "Bella Training Center student work  design"
       },
       {
         src: "images/204A9536 (2).JPG",
-        alt: "Bella Training Center student work — photography"
+        alt: "Bella Training Center student work  photography"
       },
       {
         src: "images/204A583745.JPG",
-        alt: "Bella Training Center student work — production class"
+        alt: "Bella Training Center student work  production class"
       },
       {
         src: "images/204A5841.JPG",
-        alt: "Bella Training Center student work — studio practice"
+        alt: "Bella Training Center student work  studio practice"
       },
       {
         src: "images/204A5861.JPG",
-        alt: "Bella Training Center student work — mentoring session"
+        alt: "Bella Training Center student work  mentoring session"
       },
       {
         src: "images/204A5877 (2).JPG",
-        alt: "Bella Training Center student work — creative collaboration"
+        alt: "Bella Training Center student work  creative collaboration"
       }
     ]
   },
@@ -124,7 +124,7 @@ const BELLA_CONFIG = {
     {
       name: "Directing",
       tagline: "Lead the vision, guide the story.",
-      description: "Develop your directorial voice — from script breakdown to managing cast and crew on set.",
+      description: "Develop your directorial voice  from script breakdown to managing cast and crew on set.",
       image: "images/204A9452 (2).JPG"
     },
     {
@@ -166,7 +166,7 @@ const BELLA_CONFIG = {
     {
       name: "Computer Skills",
       tagline: "The tools behind every creative field.",
-      description: "Build the technical foundation that powers modern creative work — from file management to software fluency.",
+      description: "Build the technical foundation that powers modern creative work  from file management to software fluency.",
       image: "images/Artboard 5@4x.png"
     }
   ],
@@ -194,7 +194,7 @@ const BELLA_CONFIG = {
   ],
   ads: {
     enabled: true,
-    text: "Now enrolling — September 2026 cohort.",
+    text: "Now enrolling  September 2026 cohort.",
     label: "Reserve Your Spot",
     link: "#contact"
   },

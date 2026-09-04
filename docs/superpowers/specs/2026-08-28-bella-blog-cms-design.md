@@ -1,4 +1,4 @@
-# Bella Blog CMS — Design Spec
+# Bella Blog CMS  Design Spec
 **Date:** 2026-08-28
 **Type:** Laravel CMS + Public Blog + Admin Panel
 **Stack:** Laravel 11, Filament 3, Blade, MySQL, TipTap rich text
@@ -9,9 +9,9 @@
 
 A Laravel application at `blog.bellatrainingcenter.com` that serves three purposes:
 
-1. **Public blog** — editorial content published by the Bella admin, styled to match the existing static site
-2. **CMS admin panel** — replaces the existing `admin.php`, manages blog posts, categories, tags, inquiries, and registrations
-3. **Enrollment API** — receives form submissions from the existing static site (`bellatrainingcenter.com`), replacing `save.php` and `captcha.php`
+1. **Public blog**  editorial content published by the Bella admin, styled to match the existing static site
+2. **CMS admin panel**  replaces the existing `admin.php`, manages blog posts, categories, tags, inquiries, and registrations
+3. **Enrollment API**  receives form submissions from the existing static site (`bellatrainingcenter.com`), replacing `save.php` and `captcha.php`
 
 The existing static site at `bellatrainingcenter.com` remains unchanged except for two small additions: a "Blog" nav link and updated form submission targets.
 
@@ -178,7 +178,7 @@ bella-blog/
 
 ### PostResource
 
-- **Table columns:** title, categories (badges), status (colored badge), published_at, created_at — sortable, searchable by title
+- **Table columns:** title, categories (badges), status (colored badge), published_at, created_at  sortable, searchable by title
 - **Form fields:**
   - Title (auto-generates slug on input, slug is editable)
   - Excerpt (textarea)
@@ -187,7 +187,7 @@ bella-blog/
   - Author name (text, default "Bella Training Center")
   - Categories (multi-select, creatable inline)
   - Tags (multi-select, creatable inline)
-  - Status (toggle: Draft / Published) — sets `published_at` to `now()` on first publish
+  - Status (toggle: Draft / Published)  sets `published_at` to `now()` on first publish
 - **Filters:** status, category
 
 ### CategoryResource
@@ -209,7 +209,7 @@ Simple name + slug table with create/edit/delete. Slug auto-generated from name.
 ### RegistrationResource (read-only)
 
 - **Table columns:** name, email, phone, course, has_photo (boolean badge), has_id (boolean badge), submitted_at
-- **Row click:** modal showing full details + download links for photo and ID document (served via signed temporary URLs — files are in private storage, not publicly accessible)
+- **Row click:** modal showing full details + download links for photo and ID document (served via signed temporary URLs  files are in private storage, not publicly accessible)
 - **Filters:** course
 - **Header action:** Export to CSV
 - No create, edit, or delete actions
@@ -222,7 +222,7 @@ Simple name + slug table with create/edit/delete. Slug auto-generated from name.
 
 Matches the existing static site design exactly:
 - `--color-bg: #0D0D0D`, `--color-accent: #D4873A`, `--color-text: #F0EDE6`
-- Fonts: Cormorant Garamond (headings), Inter (body), DM Mono (accents) — loaded via Google Fonts
+- Fonts: Cormorant Garamond (headings), Inter (body), DM Mono (accents)  loaded via Google Fonts
 - Sticky nav: Bella logo (links to `bellatrainingcenter.com`), "Programs", "About", "Gallery", "Enroll" (links back to main site), "Blog" (current)
 - Footer: contact info and social links hardcoded to match `BELLA_CONFIG.contact` and `BELLA_CONFIG.social`
 
@@ -230,7 +230,7 @@ Matches the existing static site design exactly:
 
 - Featured post: full-width card with cover image, category badge, title, excerpt, published date, "Read More" link
 - Post grid: 3-column responsive grid of cards (cover image, category, title, excerpt, date)
-- Category filter tabs: "All" + one tab per category — clicking filters the grid (full page navigation, not JS filtering)
+- Category filter tabs: "All" + one tab per category  clicking filters the grid (full page navigation, not JS filtering)
 - Pagination: 9 posts per page
 
 ### Single post (`/{slug}`)
@@ -268,9 +268,9 @@ Replaces `save.php`. CORS allowed for `https://bellatrainingcenter.com` only.
 - course: required, max 100
 - message: optional, max 2000
 - captcha_answer: required, numeric, must match session value (one-time use)
-- website (honeypot): must be empty — silent success if filled
+- website (honeypot): must be empty  silent success if filled
 
-**Rate limiting:** Laravel throttle middleware — 3 requests per 10 minutes per IP.
+**Rate limiting:** Laravel throttle middleware  3 requests per 10 minutes per IP.
 
 **On success:** saves to `inquiries` table, returns `{"success": true, "message": "..."}`.
 
@@ -286,7 +286,7 @@ Replaces `register.php`. Same CORS and rate-limiting rules.
 - captcha_answer: required, numeric, session-validated
 - website (honeypot): must be empty
 
-**File storage:** uploaded files stored in `storage/app/private/registrations/{registration_id}/` — not publicly accessible. Admin accesses via signed temporary URLs generated by Filament.
+**File storage:** uploaded files stored in `storage/app/private/registrations/{registration_id}/`  not publicly accessible. Admin accesses via signed temporary URLs generated by Filament.
 
 **On success:** saves to `registrations` table, returns `{"success": true, "message": "..."}`.
 

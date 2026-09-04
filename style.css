@@ -240,7 +240,7 @@ h3 {
 }
 
 /* ===========================
-   Hero — Film Title
+   Hero  Film Title
    =========================== */
 #hero {
   position: relative;
@@ -451,7 +451,7 @@ h3 {
   opacity: 1;
 }
 
-/* Error state — camera icon placeholder */
+/* Error state  camera icon placeholder */
 .img-wrap.img-error img {
   display: none;
 }

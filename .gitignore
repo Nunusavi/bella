@@ -1,3 +1,5 @@
 /.playwright-mcp
 /.claude
 CLAUDE.md
+data/.csrf_secret.php
+data/logs.json

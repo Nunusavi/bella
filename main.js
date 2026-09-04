@@ -11,17 +11,14 @@ document.addEventListener('DOMContentLoaded', () => {
   initImageLoading();
   initEnrollForm();
   initGallery();
-  initScrollObserver(); // must be last — observes elements created by populate functions
+  initScrollObserver(); // must be last  observes elements created by populate functions
 });
 
-// Route image through PHP optimisation proxy when available.
-// Falls back to original path on file:// (no PHP server) automatically.
-// w = target width px, q = quality 10-95.
+// Serves the original image path directly.
+// (Previously routed through img.php for resize/WebP conversion  removed
+// because its EXIF-orientation handling was rotating/flipping images incorrectly.)
 function imgUrl(src) {
-  if (!src) return '';
-  // file:// means no PHP server — return original path so images still load
-  if (location.protocol === 'file:') return src;
-  return `img.php?src=${encodeURIComponent(src)}`;
+  return src || '';
 }
 
 function populateAbout() {
@@ -201,7 +198,7 @@ function initHero() {
     const preload = document.createElement('link');
     preload.rel = 'preload';
     preload.as = 'image';
-    preload.href = 9;
+    preload.href = imgUrl(firstImgSrc);
     document.head.appendChild(preload);
   }
 
@@ -227,7 +224,7 @@ function initHero() {
         const tempImg = new Image();
         tempImg.onload = () => {
           el.style.backgroundImage = `url('${src}')`;
-          el.removeAttribute('data-src'); uuuu
+          el.removeAttribute('data-src');
           ensureActiveSlide();
         };
         tempImg.onerror = () => {
@@ -301,16 +298,11 @@ function initEnrollForm() {
   const canvas = document.getElementById('captcha-canvas');
   const refreshBtn = document.getElementById('captcha-refresh');
 
-  const BLOG_API = 'https://blog.bellatrainingcenter.com/api';
-
   function loadCaptcha() {
-    fetch(`${BLOG_API}/captcha/new`)
+    fetch('captcha.php?action=new')
       .then(r => r.json())
       .then(d => {
         if (canvas) renderCaptcha(canvas, d.a, d.b);
-        // Store token for form submission
-        const tokenInput = document.getElementById('captcha-token');
-        if (tokenInput) tokenInput.value = d.token || '';
       })
       .catch(() => { if (canvas) renderCaptchaFallback(canvas); });
   }
@@ -413,7 +405,7 @@ function initEnrollForm() {
     feedback.textContent = '';
 
     try {
-      const res = await fetch(`${BLOG_API}/enroll`, { method: 'POST', body: new FormData(form) });
+      const res = await fetch('save.php', { method: 'POST', body: new FormData(form) });
       const data = await res.json();
 
       if (data.success) {
