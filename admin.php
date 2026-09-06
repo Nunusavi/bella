@@ -7,6 +7,7 @@ require_once __DIR__ . '/logger.php';
 define('ADMIN_PASSWORD_HASH', password_hash('bella2026', PASSWORD_DEFAULT)); // CHANGE THIS
 define('DATA_FILE', __DIR__ . '/data/registrations.json');
 define('ENROLL_FILE', __DIR__ . '/data/enrollments.json');
+define('AD_REQUEST_FILE', __DIR__ . '/data/ad_requests.json');
 define('UPLOAD_DIR', __DIR__ . '/uploads/registrations/');
 
 // ------------------ Security: Session & CSRF ------------------
@@ -124,6 +125,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
+    // Delete ad request (social media ad service request)
+    if (isset($_POST['delete_ad_id']) && !empty($_SESSION['bella_admin'])) {
+        if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
+            die('Invalid CSRF token');
+        }
+        $deleteId = trim($_POST['delete_ad_id']);
+        if (preg_match('/^ad_[a-f0-9]{24}$/', $deleteId)) {
+            $arows = file_exists(AD_REQUEST_FILE) ? json_decode(file_get_contents(AD_REQUEST_FILE), true) ?? [] : [];
+            foreach ($arows as $idx => $r) {
+                if (($r['id'] ?? '') === $deleteId) {
+                    unset($arows[$idx]);
+                    break;
+                }
+            }
+            $arows = array_values($arows);
+            file_put_contents(AD_REQUEST_FILE, json_encode($arows, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
+        }
+        $redirect = 'admin.php?view=ad_requests';
+        if (!empty($_GET['apackage'])) $redirect .= '&apackage=' . urlencode($_GET['apackage']);
+        if (!empty($_GET['asearch'])) $redirect .= '&asearch=' . urlencode($_GET['asearch']);
+        header('Location: ' . $redirect);
+        exit;
+    }
+
     // Clear the log
     if (isset($_POST['clear_logs']) && !empty($_SESSION['bella_admin'])) {
         if (!isset($_POST['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $_POST['csrf_token'])) {
@@ -135,7 +160,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$view = in_array($_GET['view'] ?? '', ['enrollments', 'logs'], true) ? $_GET['view'] : 'registrations';
+$view = in_array($_GET['view'] ?? '', ['enrollments', 'ad_requests', 'logs'], true) ? $_GET['view'] : 'registrations';
 
 $isAuth = !empty($_SESSION['bella_admin']);
 
@@ -293,6 +318,84 @@ function buildEnrollUrl($params = [])
     return 'admin.php?' . http_build_query($current);
 }
 
+// ------------------ Ad Request Data (social media ad service requests  kept separate from enrollments/registrations) ------------------
+$allAdRows = [];
+if ($isAuth && file_exists(AD_REQUEST_FILE)) {
+    $allAdRows = array_reverse(json_decode(file_get_contents(AD_REQUEST_FILE), true) ?? []);
+}
+$totalAdAll = count($allAdRows);
+
+$adPackageCounts = [];
+foreach ($allAdRows as $r) {
+    $c = $r['package'] ?? 'Unknown';
+    $adPackageCounts[$c] = ($adPackageCounts[$c] ?? 0) + 1;
+}
+arsort($adPackageCounts);
+$topAdPackage = $adPackageCounts ? array_key_first($adPackageCounts) : '';
+
+$todayAdCount = 0;
+foreach ($allAdRows as $r) {
+    if (substr($r['submitted_at'] ?? '', 0, 10) === $today) $todayAdCount++;
+}
+
+$filterAdPackage = $_GET['apackage'] ?? '';
+if ($filterAdPackage) {
+    $allAdRows = array_values(array_filter($allAdRows, fn($r) => ($r['package'] ?? '') === $filterAdPackage));
+}
+
+$adSearchTerm = trim($_GET['asearch'] ?? '');
+if ($adSearchTerm) {
+    $allAdRows = array_values(array_filter($allAdRows, function ($r) use ($adSearchTerm) {
+        $haystack = strtolower(implode(' ', [
+            $r['name'] ?? '',
+            $r['email'] ?? '',
+            $r['phone'] ?? '',
+            $r['id'] ?? '',
+            $r['package'] ?? '',
+            $r['message'] ?? '',
+        ]));
+        return strpos($haystack, strtolower($adSearchTerm)) !== false;
+    }));
+}
+
+$adSortBy = $_GET['asort'] ?? 'submitted_at';
+$adSortOrder = $_GET['aorder'] ?? 'desc';
+$allowedAdSorts = ['submitted_at', 'name', 'email', 'phone', 'package'];
+if (!in_array($adSortBy, $allowedAdSorts)) $adSortBy = 'submitted_at';
+if (!in_array($adSortOrder, ['asc', 'desc'])) $adSortOrder = 'desc';
+usort($allAdRows, function ($a, $b) use ($adSortBy, $adSortOrder) {
+    $valA = $a[$adSortBy] ?? '';
+    $valB = $b[$adSortBy] ?? '';
+    if ($adSortBy === 'submitted_at') {
+        $valA = strtotime($valA);
+        $valB = strtotime($valB);
+    } else {
+        $valA = strtolower($valA);
+        $valB = strtolower($valB);
+    }
+    if ($valA == $valB) return 0;
+    $cmp = ($valA < $valB) ? -1 : 1;
+    return ($adSortOrder === 'asc') ? $cmp : -$cmp;
+});
+
+$adPerPage = 10;
+$adPage = isset($_GET['apage']) ? max(1, (int)$_GET['apage']) : 1;
+$totalAdRows = count($allAdRows);
+$totalAdPages = max(1, ceil($totalAdRows / $adPerPage));
+$adOffset = ($adPage - 1) * $adPerPage;
+$adRows = array_slice($allAdRows, $adOffset, $adPerPage);
+
+function buildAdUrl($params = [])
+{
+    $current = $_GET;
+    $current['view'] = 'ad_requests';
+    foreach ($params as $key => $value) {
+        if ($value === null || $value === '') unset($current[$key]);
+        else $current[$key] = $value;
+    }
+    return 'admin.php?' . http_build_query($current);
+}
+
 // ------------------ Log Data (errors/warnings from every PHP feature) ------------------
 $allLogRows = [];
 if ($isAuth && file_exists(BELLA_LOG_FILE)) {
@@ -429,6 +532,35 @@ if ($isAuth && isset($_GET['action'])) {
                 $r['email'] ?? '',
                 $r['phone'] ?? '',
                 $r['course'] ?? '',
+                $r['message'] ?? '',
+                $r['submitted_at'] ?? '',
+                $r['ip'] ?? '',
+            ]);
+        }
+        fclose($out);
+        exit;
+    }
+
+    if ($action === 'ad_json') {
+        header('Content-Type: application/json');
+        header('Content-Disposition: attachment; filename="ad_requests_' . date('Y-m-d') . '.json"');
+        echo json_encode($allAdRows, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE);
+        exit;
+    }
+
+    if ($action === 'ad_csv') {
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="ad_requests_' . date('Y-m-d') . '.csv"');
+        echo "\xEF\xBB\xBF";
+        $out = fopen('php://output', 'w');
+        fputcsv($out, ['Request ID', 'Name', 'Email', 'Phone', 'Package', 'Message', 'Submitted At', 'IP']);
+        foreach ($allAdRows as $r) {
+            fputcsv($out, [
+                $r['id'] ?? '',
+                $r['name'] ?? '',
+                $r['email'] ?? '',
+                $r['phone'] ?? '',
+                $r['package'] ?? '',
                 $r['message'] ?? '',
                 $r['submitted_at'] ?? '',
                 $r['ip'] ?? '',
@@ -1292,6 +1424,7 @@ function generatePrintSingleHtml($r)
             <div class="filter-group" style="margin-bottom:20px;">
                 <a href="admin.php?view=registrations" class="filter-btn <?= $view === 'registrations' ? 'active' : '' ?>">Registrations <span style="opacity:0.5">(<?= $totalAll ?>)</span></a>
                 <a href="admin.php?view=enrollments" class="filter-btn <?= $view === 'enrollments' ? 'active' : '' ?>">Info Requests <span style="opacity:0.5">(<?= $totalEnrollAll ?>)</span></a>
+                <a href="admin.php?view=ad_requests" class="filter-btn <?= $view === 'ad_requests' ? 'active' : '' ?>">Ad Requests <span style="opacity:0.5">(<?= $totalAdAll ?>)</span></a>
                 <a href="admin.php?view=logs" class="filter-btn <?= $view === 'logs' ? 'active' : '' ?>">Logs <span style="opacity:0.5">(<?= $totalLogAll ?>)</span><?php if ($logLevelCounts['error'] > 0): ?><span style="color:var(--danger); margin-left:6px;">● <?= $logLevelCounts['error'] ?></span><?php endif; ?></a>
             </div>
 
@@ -1569,6 +1702,125 @@ function generatePrintSingleHtml($r)
                     </div>
                 <?php endif; ?>
 
+            <?php elseif ($view === 'ad_requests'): ?>
+
+                <!-- Stats -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <p class="stat-label">Total Ad Requests</p>
+                        <p class="stat-value"><?= $totalAdAll ?></p>
+                        <p class="stat-sub">All time</p>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">Top Package</p>
+                        <p class="stat-value" style="font-size:22px;margin-top:6px"><?= e($topAdPackage) ?></p>
+                        <p class="stat-sub"><?= $adPackageCounts[$topAdPackage] ?? 0 ?>
+                            request<?= ($adPackageCounts[$topAdPackage] ?? 0) == 1 ? '' : 's' ?></p>
+                    </div>
+                    <div class="stat-card">
+                        <p class="stat-label">Today</p>
+                        <p class="stat-value"><?= $todayAdCount ?></p>
+                        <p class="stat-sub">new today</p>
+                    </div>
+                    <?php if ($filterAdPackage || $adSearchTerm): ?>
+                        <div class="stat-card">
+                            <p class="stat-label">Filtered / Search</p>
+                            <p class="stat-value"><?= count($allAdRows) ?></p>
+                            <p class="stat-sub">results</p>
+                        </div>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Controls -->
+                <div class="controls-row">
+                    <div class="filter-group">
+                        <span class="filter-label">Filter:</span>
+                        <a href="<?= e(buildAdUrl(['apackage' => null, 'apage' => null])) ?>"
+                            class="filter-btn <?= !$filterAdPackage ? 'active' : '' ?>">All</a>
+                        <?php foreach (array_keys($adPackageCounts) as $c): ?>
+                            <a href="<?= e(buildAdUrl(['apackage' => $c, 'apage' => null])) ?>"
+                                class="filter-btn <?= $filterAdPackage === $c ? 'active' : '' ?>">
+                                <?= e($c) ?> <span style="opacity:0.5">(<?= $adPackageCounts[$c] ?>)</span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                    <form method="GET" class="search-group" style="display:flex; gap:8px; align-items:center;">
+                        <input type="hidden" name="view" value="ad_requests">
+                        <input type="hidden" name="apackage" value="<?= e($filterAdPackage) ?>">
+                        <input type="text" name="asearch" value="<?= e($adSearchTerm) ?>" placeholder="Search..."
+                            class="search-input">
+                        <button type="submit" class="search-btn">Search</button>
+                    </form>
+                    <div class="dl-group">
+                        <a href="admin.php?action=ad_csv<?= $filterAdPackage ? '&apackage=' . urlencode($filterAdPackage) : '' ?><?= $adSearchTerm ? '&asearch=' . urlencode($adSearchTerm) : '' ?>"
+                            class="dl-btn">CSV</a>
+                        <a href="admin.php?action=ad_json<?= $filterAdPackage ? '&apackage=' . urlencode($filterAdPackage) : '' ?><?= $adSearchTerm ? '&asearch=' . urlencode($adSearchTerm) : '' ?>"
+                            class="dl-btn">JSON</a>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="table-wrap">
+                    <?php if (empty($adRows)): ?>
+                        <div class="empty-state">
+                            <p><?= $filterAdPackage || $adSearchTerm ? 'No ad requests match your criteria.' : 'No ad requests yet.' ?>
+                            </p>
+                        </div>
+                    <?php else: ?>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th><a href="<?= e(buildAdUrl(['asort' => 'submitted_at', 'aorder' => ($adSortBy == 'submitted_at' && $adSortOrder == 'asc') ? 'desc' : 'asc', 'apage' => null])) ?>">Date</a></th>
+                                    <th><a href="<?= e(buildAdUrl(['asort' => 'name', 'aorder' => ($adSortBy == 'name' && $adSortOrder == 'asc') ? 'desc' : 'asc', 'apage' => null])) ?>">Name</a></th>
+                                    <th><a href="<?= e(buildAdUrl(['asort' => 'email', 'aorder' => ($adSortBy == 'email' && $adSortOrder == 'asc') ? 'desc' : 'asc', 'apage' => null])) ?>">Email</a></th>
+                                    <th><a href="<?= e(buildAdUrl(['asort' => 'phone', 'aorder' => ($adSortBy == 'phone' && $adSortOrder == 'asc') ? 'desc' : 'asc', 'apage' => null])) ?>">Phone</a></th>
+                                    <th><a href="<?= e(buildAdUrl(['asort' => 'package', 'aorder' => ($adSortBy == 'package' && $adSortOrder == 'asc') ? 'desc' : 'asc', 'apage' => null])) ?>">Package</a></th>
+                                    <th>Message</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <?php foreach ($adRows as $r): ?>
+                                    <tr>
+                                        <td class="td-date"><?= e(fmtDate($r['submitted_at'] ?? '')) ?></td>
+                                        <td><?= e($r['name'] ?? '') ?></td>
+                                        <td><a href="mailto:<?= e($r['email'] ?? '') ?>" style="color:var(--accent)"><?= e($r['email'] ?? '') ?></a></td>
+                                        <td><?= e($r['phone'] ?? '') ?></td>
+                                        <td class="td-course"><?= e($r['package'] ?? '') ?></td>
+                                        <td style="max-width:240px;"><?= e(mb_strimwidth($r['message'] ?? '', 0, 80, '…')) ?></td>
+                                        <td>
+                                            <div class="action-btns">
+                                                <button type="button" class="action-btn view-ad-btn" data-id="<?= e($r['id']) ?>">View</button>
+                                                <form method="POST" onsubmit="return confirm('Delete this ad request?')" style="display:inline;">
+                                                    <input type="hidden" name="csrf_token" value="<?= e($csrf_token) ?>">
+                                                    <input type="hidden" name="delete_ad_id" value="<?= e($r['id']) ?>">
+                                                    <button type="submit" class="action-btn delete-btn">Delete</button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    <?php endif; ?>
+                </div>
+
+                <!-- Pagination -->
+                <?php if ($totalAdPages > 1): ?>
+                    <div class="pagination">
+                        <?php if ($adPage > 1): ?>
+                            <a href="<?= e(buildAdUrl(['apage' => $adPage - 1])) ?>" class="page-link">‹ Prev</a>
+                        <?php endif; ?>
+                        <?php for ($i = 1; $i <= $totalAdPages; $i++): ?>
+                            <a href="<?= e(buildAdUrl(['apage' => $i])) ?>"
+                                class="page-link <?= $i == $adPage ? 'active' : '' ?>"><?= $i ?></a>
+                        <?php endfor; ?>
+                        <?php if ($adPage < $totalAdPages): ?>
+                            <a href="<?= e(buildAdUrl(['apage' => $adPage + 1])) ?>" class="page-link">Next ›</a>
+                        <?php endif; ?>
+                    </div>
+                <?php endif; ?>
+
             <?php else: /* $view === 'logs' */ ?>
 
                 <!-- Stats -->
@@ -1704,6 +1956,7 @@ function generatePrintSingleHtml($r)
         <script>
             const allRegistrations = <?= json_encode($allRows, JSON_UNESCAPED_SLASHES) ?>;
             const allEnrollments = <?= json_encode($allEnrollRows, JSON_UNESCAPED_SLASHES) ?>;
+            const allAdRequests = <?= json_encode($allAdRows, JSON_UNESCAPED_SLASHES) ?>;
             const allLogs = <?= json_encode($allLogRows, JSON_UNESCAPED_SLASHES) ?>;
 
             // Registration/enrollment field values are visitor-submitted, so they
@@ -1737,6 +1990,17 @@ function generatePrintSingleHtml($r)
                         if (enroll) {
                             modalTitle.textContent = 'Info Request Details';
                             populateEnrollModal(enroll);
+                            modalOverlay.classList.add('active');
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.view-ad-btn').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const ad = allAdRequests.find(r => r.id === this.dataset.id);
+                        if (ad) {
+                            modalTitle.textContent = 'Ad Request Details';
+                            populateAdModal(ad);
                             modalOverlay.classList.add('active');
                         }
                     });
@@ -1814,6 +2078,20 @@ function generatePrintSingleHtml($r)
                     ['Message', enroll.message || ''],
                     ['Submitted At', enroll.submitted_at],
                     ['IP Address', enroll.ip || '']
+                ]);
+                document.getElementById('modal-body').innerHTML = tableHtml;
+            }
+
+            function populateAdModal(ad) {
+                const tableHtml = renderFieldTable([
+                    ['Request ID', ad.id],
+                    ['Name', ad.name],
+                    ['Email', ad.email],
+                    ['Phone', ad.phone],
+                    ['Package', ad.package],
+                    ['Message', ad.message || ''],
+                    ['Submitted At', ad.submitted_at],
+                    ['IP Address', ad.ip || '']
                 ]);
                 document.getElementById('modal-body').innerHTML = tableHtml;
             }

@@ -10,6 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initHero();
   initImageLoading();
   initEnrollForm();
+  initAdRequestForm();
   initGallery();
   initScrollObserver(); // must be last  observes elements created by populate functions
 });
@@ -124,9 +125,12 @@ function populateAds() {
 }
 
 function populateCTA() {
+  // Scoped to #enroll  the enroll-headline/enroll-subline classes are also
+  // reused (for styling only) by the ad-request form's static intro copy on
+  // social-media-ad.html, which must not be overwritten with homepage config text.
   const c = BELLA_CONFIG.cta;
-  const h2 = document.querySelector('.enroll-headline');
-  const p = document.querySelector('.enroll-subline');
+  const h2 = document.querySelector('#enroll .enroll-headline');
+  const p = document.querySelector('#enroll .enroll-subline');
   if (h2) h2.textContent = c.headline;
   if (p) p.textContent = c.subline;
 }
@@ -282,21 +286,57 @@ function initHero() {
   }, 2500);
 }
 
+// Ad package options mirror the pricing table in social-media-ad.html  keep in sync if prices change.
+const AD_PACKAGES = [
+  'G1 — 5 Days (2,700 Birr)',
+  'G2 — 7 Days (3,800 Birr)',
+  'G3 — 10 Days (6,500 Birr)',
+  'G4 — 15 Days (12,500 Birr)',
+  'P1 — 15 Days (18,700 Birr)',
+  'P2 — 20 Days (25,000 Birr)',
+  'P3 — 30 Days (37,000 Birr)',
+  'P4 — 50 Days (65,000 Birr)',
+  'General Inquiry',
+];
+
 function initEnrollForm() {
-  // Populate course select from config
-  const courseSelect = document.getElementById('f-course');
+  setupInquiryForm({
+    formId: 'enroll-form',
+    endpoint: 'save.php',
+    courseOptions: BELLA_CONFIG.courses.map(c => c.name),
+    courseErrorMsg: 'Please select a program.',
+    defaultSuccessMessage: 'Registration received! We will be in touch soon.',
+  });
+}
+
+function initAdRequestForm() {
+  setupInquiryForm({
+    formId: 'ad-request-form',
+    endpoint: 'save_ad_request.php',
+    courseOptions: AD_PACKAGES,
+    courseErrorMsg: 'Please select a package.',
+    defaultSuccessMessage: 'Your request has been received! We will be in touch soon.',
+  });
+}
+
+function setupInquiryForm({ formId, endpoint, courseOptions, courseErrorMsg, defaultSuccessMessage }) {
+  const form = document.getElementById(formId);
+  if (!form) return;
+
+  // Populate course/package select
+  const courseSelect = form.querySelector('#f-course');
   if (courseSelect) {
-    BELLA_CONFIG.courses.forEach(course => {
+    courseOptions.forEach(name => {
       const opt = document.createElement('option');
-      opt.value = course.name;
-      opt.textContent = course.name;
+      opt.value = name;
+      opt.textContent = name;
       courseSelect.appendChild(opt);
     });
   }
 
   // ---- Captcha ----
-  const canvas = document.getElementById('captcha-canvas');
-  const refreshBtn = document.getElementById('captcha-refresh');
+  const canvas = form.querySelector('#captcha-canvas');
+  const refreshBtn = form.querySelector('#captcha-refresh');
 
   function loadCaptcha() {
     fetch('captcha.php?action=new')
@@ -307,96 +347,20 @@ function initEnrollForm() {
       .catch(() => { if (canvas) renderCaptchaFallback(canvas); });
   }
 
-  function renderCaptcha(cvs, a, b) {
-    const ctx = cvs.getContext('2d');
-    const W = cvs.width;
-    const H = cvs.height;
-
-    ctx.clearRect(0, 0, W, H);
-
-    // Background
-    ctx.fillStyle = '#0D0D0D';
-    ctx.fillRect(0, 0, W, H);
-
-    // Noise dots
-    for (let i = 0; i < 55; i++) {
-      ctx.fillStyle = `rgba(212,135,58,${Math.random() * 0.12})`;
-      ctx.beginPath();
-      ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 1.8 + 0.3, 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Curved interference lines
-    for (let i = 0; i < 3; i++) {
-      const y0 = 10 + Math.random() * (H - 20);
-      ctx.strokeStyle = `rgba(212,135,58,${0.06 + Math.random() * 0.07})`;
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(0, y0);
-      ctx.bezierCurveTo(
-        W * 0.3, y0 + (Math.random() - 0.5) * 22,
-        W * 0.7, y0 + (Math.random() - 0.5) * 22,
-        W, 10 + Math.random() * (H - 20)
-      );
-      ctx.stroke();
-    }
-
-    // Characters with per-char wave + slight rotation
-    const chars = `${a}  +  ${b}  =  ?`.split('');
-    const totalW = chars.length * 13;
-    let x = (W - totalW) / 2 + 6;
-
-    ctx.textBaseline = 'middle';
-
-    chars.forEach((char, i) => {
-      const y = H / 2 + Math.sin(i * 1.05 + 0.4) * 5;
-      const angle = (Math.random() - 0.5) * 0.22;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(angle);
-      ctx.font = `600 19px "DM Mono", monospace`;
-      ctx.fillStyle = 'rgba(0,0,0,0.4)';
-      ctx.fillText(char, 1, 1);
-      ctx.fillStyle = i % 3 === 0 ? '#D4873A' : i % 3 === 1 ? '#C8A96E' : '#E09848';
-      ctx.fillText(char, 0, 0);
-      ctx.restore();
-      x += 13;
-    });
-
-    // Border
-    ctx.strokeStyle = 'rgba(212,135,58,0.14)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
-  }
-
-  function renderCaptchaFallback(cvs) {
-    const ctx = cvs.getContext('2d');
-    ctx.fillStyle = '#161616';
-    ctx.fillRect(0, 0, cvs.width, cvs.height);
-    ctx.font = '11px "DM Mono", monospace';
-    ctx.fillStyle = '#8A8580';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Click ↻ to load challenge', cvs.width / 2, cvs.height / 2);
-  }
-
   if (canvas) loadCaptcha();
 
   refreshBtn?.addEventListener('click', () => {
-    const captchaInput = document.getElementById('f-captcha');
+    const captchaInput = form.querySelector('#f-captcha');
     if (captchaInput) captchaInput.value = '';
     loadCaptcha();
   });
 
   // ---- Form submission ----
-  const form = document.getElementById('enroll-form');
-  if (!form) return;
-
   form.addEventListener('submit', async e => {
     e.preventDefault();
-    if (!validateEnrollForm(form)) return;
+    if (!validateInquiryForm(form, courseErrorMsg)) return;
 
-    const submitBtn = document.getElementById('enroll-submit');
+    const submitBtn = form.querySelector('button[type="submit"]');
     const feedback = form.querySelector('.form-feedback');
 
     submitBtn.disabled = true;
@@ -405,12 +369,12 @@ function initEnrollForm() {
     feedback.textContent = '';
 
     try {
-      const res = await fetch('save.php', { method: 'POST', body: new FormData(form) });
+      const res = await fetch(endpoint, { method: 'POST', body: new FormData(form) });
       const data = await res.json();
 
       if (data.success) {
         feedback.className = 'form-feedback success';
-        feedback.textContent = data.message || 'Registration received! We will be in touch soon.';
+        feedback.textContent = data.message || defaultSuccessMessage;
         form.reset();
         loadCaptcha();
       } else {
@@ -418,7 +382,7 @@ function initEnrollForm() {
         feedback.textContent = data.error || 'Something went wrong. Please try again.';
         if ((data.error || '').toLowerCase().includes('captcha')) {
           loadCaptcha();
-          const ci = document.getElementById('f-captcha');
+          const ci = form.querySelector('#f-captcha');
           if (ci) ci.value = '';
         }
       }
@@ -433,7 +397,80 @@ function initEnrollForm() {
   });
 }
 
-function validateEnrollForm(form) {
+function renderCaptcha(cvs, a, b) {
+  const ctx = cvs.getContext('2d');
+  const W = cvs.width;
+  const H = cvs.height;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = '#0D0D0D';
+  ctx.fillRect(0, 0, W, H);
+
+  // Noise dots
+  for (let i = 0; i < 55; i++) {
+    ctx.fillStyle = `rgba(212,135,58,${Math.random() * 0.12})`;
+    ctx.beginPath();
+    ctx.arc(Math.random() * W, Math.random() * H, Math.random() * 1.8 + 0.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Curved interference lines
+  for (let i = 0; i < 3; i++) {
+    const y0 = 10 + Math.random() * (H - 20);
+    ctx.strokeStyle = `rgba(212,135,58,${0.06 + Math.random() * 0.07})`;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(0, y0);
+    ctx.bezierCurveTo(
+      W * 0.3, y0 + (Math.random() - 0.5) * 22,
+      W * 0.7, y0 + (Math.random() - 0.5) * 22,
+      W, 10 + Math.random() * (H - 20)
+    );
+    ctx.stroke();
+  }
+
+  // Characters with per-char wave + slight rotation
+  const chars = `${a}  +  ${b}  =  ?`.split('');
+  const totalW = chars.length * 13;
+  let x = (W - totalW) / 2 + 6;
+
+  ctx.textBaseline = 'middle';
+
+  chars.forEach((char, i) => {
+    const y = H / 2 + Math.sin(i * 1.05 + 0.4) * 5;
+    const angle = (Math.random() - 0.5) * 0.22;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.font = `600 19px "DM Mono", monospace`;
+    ctx.fillStyle = 'rgba(0,0,0,0.4)';
+    ctx.fillText(char, 1, 1);
+    ctx.fillStyle = i % 3 === 0 ? '#D4873A' : i % 3 === 1 ? '#C8A96E' : '#E09848';
+    ctx.fillText(char, 0, 0);
+    ctx.restore();
+    x += 13;
+  });
+
+  // Border
+  ctx.strokeStyle = 'rgba(212,135,58,0.14)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0.5, 0.5, W - 1, H - 1);
+}
+
+function renderCaptchaFallback(cvs) {
+  const ctx = cvs.getContext('2d');
+  ctx.fillStyle = '#161616';
+  ctx.fillRect(0, 0, cvs.width, cvs.height);
+  ctx.font = '11px "DM Mono", monospace';
+  ctx.fillStyle = '#8A8580';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('Click ↻ to load challenge', cvs.width / 2, cvs.height / 2);
+}
+
+function validateInquiryForm(form, courseErrorMsg = 'Please select a program.') {
   let valid = true;
 
   form.querySelectorAll('.form-error').forEach(el => { el.textContent = ''; });
@@ -456,7 +493,7 @@ function validateEnrollForm(form) {
 
   if (!name?.value.trim()) err('f-name', 'Please enter your full name.');
   if (!phone?.value.trim()) err('f-phone', 'Please enter your phone number.');
-  if (!course?.value) err('f-course', 'Please select a program.');
+  if (!course?.value) err('f-course', courseErrorMsg);
   if (!email?.value.trim()) err('f-email', 'Please enter your email address.');
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim()))
     err('f-email', 'Please enter a valid email address.');
