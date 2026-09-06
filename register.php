@@ -654,7 +654,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,500;1,9..144,600&family=Public+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <style>
@@ -684,7 +684,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .register-hero .hero-overline {
-            font-family: 'DM Mono', monospace;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 0.75rem;
             letter-spacing: 0.3em;
             text-transform: uppercase;
@@ -697,7 +697,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .register-hero h1 {
-            font-family: 'Cormorant Garamond', serif;
+            font-family: 'Fraunces', serif;
             font-weight: 700;
             font-size: clamp(2.4rem, 10vw, 5rem);
             line-height: 1.05;
@@ -712,7 +712,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .register-hero .hero-sub {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Public Sans', sans-serif;
             font-weight: 300;
             font-size: 1.1rem;
             color: rgba(245, 237, 228, 0.6);
@@ -738,7 +738,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Public Sans', sans-serif;
             font-size: 0.75rem;
             font-weight: 500;
             letter-spacing: 0.05em;
@@ -755,7 +755,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             height: 32px;
             border-radius: 50%;
             border: 1.5px solid rgba(245, 237, 228, 0.12);
-            font-family: 'DM Mono', monospace;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 0.75rem;
             color: rgba(245, 237, 228, 0.25);
             transition: all 0.3s ease;
@@ -813,7 +813,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .wizard-panel .panel-title {
-            font-family: 'Cormorant Garamond', serif;
+            font-family: 'Fraunces', serif;
             font-weight: 600;
             font-size: 1.8rem;
             color: #f5ede4;
@@ -821,7 +821,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .wizard-panel .panel-desc {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Public Sans', sans-serif;
             font-weight: 300;
             color: rgba(245, 237, 228, 0.5);
             font-size: 0.95rem;
@@ -834,7 +834,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .register-form label {
             display: block;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Public Sans', sans-serif;
             font-size: 0.75rem;
             font-weight: 500;
             letter-spacing: 0.06em;
@@ -856,7 +856,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.06);
             border-radius: 8px;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Public Sans', sans-serif;
             font-size: 0.95rem;
             color: #f5ede4;
             transition: border-color 0.25s ease, box-shadow 0.25s ease;
@@ -912,7 +912,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .wizard-nav .btn {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Public Sans', sans-serif;
             font-weight: 500;
             font-size: 0.85rem;
             padding: 0.75rem 2rem;
@@ -989,7 +989,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .review-item .review-label {
-            font-family: 'DM Mono', monospace;
+            font-family: 'IBM Plex Mono', monospace;
             font-size: 0.6rem;
             text-transform: uppercase;
             letter-spacing: 0.1em;
@@ -999,7 +999,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .review-item .review-value {
-            font-family: 'Inter', sans-serif;
+            font-family: 'Public Sans', sans-serif;
             font-weight: 400;
             color: #f5ede4;
             font-size: 1rem;
@@ -1009,7 +1009,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             margin-top: 1.5rem;
             padding: 1rem 1.25rem;
             border-radius: 8px;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Public Sans', sans-serif;
             font-size: 0.9rem;
             display: none;
         }
@@ -1110,7 +1110,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             border: 1px solid #2a2626;
             border-radius: 8px;
             padding: 14px 20px;
-            font-family: 'Inter', sans-serif;
+            font-family: 'Public Sans', sans-serif;
             font-size: 0.9rem;
             color: #f5ede4;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);

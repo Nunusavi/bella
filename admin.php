@@ -783,7 +783,7 @@ function generatePrintSingleHtml($r)
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Public+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;500&display=swap"
         rel="stylesheet">
     <style>
         :root {
@@ -795,9 +795,13 @@ function generatePrintSingleHtml($r)
             --accent: #D4873A;
             --danger: #c0392b;
             --success: #27ae60;
-            --font-display: 'Cormorant Garamond', Georgia, serif;
-            --font-body: 'Inter', system-ui, sans-serif;
-            --font-mono: 'DM Mono', monospace;
+            --font-display: 'Fraunces', Georgia, serif;
+            --font-body: 'Public Sans', system-ui, sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 16px;
+            --radius-pill: 100px;
         }
 
         *,
@@ -846,6 +850,7 @@ function generatePrintSingleHtml($r)
             max-width: 360px;
             background: var(--surface);
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-lg);
             padding: 48px 40px;
         }
 
@@ -885,6 +890,7 @@ function generatePrintSingleHtml($r)
             width: 100%;
             background: var(--bg);
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-sm);
             color: var(--text);
             padding: 12px 14px;
             font-size: 14px;
@@ -903,6 +909,7 @@ function generatePrintSingleHtml($r)
             background: var(--accent);
             color: var(--bg);
             border: none;
+            border-radius: var(--radius-pill);
             font-family: var(--font-mono);
             font-size: 11px;
             letter-spacing: 0.12em;
@@ -962,6 +969,7 @@ function generatePrintSingleHtml($r)
         .logout-btn {
             background: none;
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-pill);
             color: var(--muted);
             font-family: var(--font-mono);
             font-size: 10px;
@@ -993,6 +1001,7 @@ function generatePrintSingleHtml($r)
         .stat-card {
             background: var(--surface);
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-lg);
             padding: 20px 24px;
         }
 
@@ -1048,6 +1057,7 @@ function generatePrintSingleHtml($r)
             padding: 6px 14px;
             background: none;
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-pill);
             color: var(--muted);
             font-family: var(--font-mono);
             font-size: 10px;
@@ -1070,6 +1080,7 @@ function generatePrintSingleHtml($r)
             padding: 7px 12px;
             background: var(--bg);
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-pill);
             color: var(--text);
             outline: none;
             width: 200px;
@@ -1085,6 +1096,7 @@ function generatePrintSingleHtml($r)
             background: var(--accent);
             color: var(--bg);
             border: none;
+            border-radius: var(--radius-pill);
             font-family: var(--font-mono);
             font-size: 10px;
             letter-spacing: 0.08em;
@@ -1101,6 +1113,7 @@ function generatePrintSingleHtml($r)
         .dl-btn {
             padding: 7px 16px;
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-pill);
             color: var(--muted);
             font-family: var(--font-mono);
             font-size: 10px;
@@ -1122,7 +1135,7 @@ function generatePrintSingleHtml($r)
         .pill-level {
             display: inline-block;
             padding: 3px 10px;
-            border-radius: 100px;
+            border-radius: var(--radius-pill);
             font-family: var(--font-mono);
             font-size: 10px;
             text-transform: uppercase;
@@ -1147,6 +1160,7 @@ function generatePrintSingleHtml($r)
         .table-wrap {
             background: var(--surface);
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-lg);
             overflow-x: auto;
         }
 
@@ -1205,14 +1219,14 @@ function generatePrintSingleHtml($r)
         .thumb-img {
             max-width: 60px;
             max-height: 80px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm);
             border: 1px solid var(--sur2);
         }
 
         .thumb-id {
             max-width: 80px;
             max-height: 50px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm);
             border: 1px solid var(--sur2);
         }
 
@@ -1225,6 +1239,7 @@ function generatePrintSingleHtml($r)
         .action-btn {
             background: none;
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-pill);
             color: var(--muted);
             font-family: var(--font-mono);
             font-size: 8px;
@@ -1276,6 +1291,7 @@ function generatePrintSingleHtml($r)
         .page-link {
             padding: 6px 12px;
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-pill);
             color: var(--muted);
             font-family: var(--font-mono);
             font-size: 10px;
@@ -1316,6 +1332,7 @@ function generatePrintSingleHtml($r)
         .modal-content {
             background: var(--surface);
             border: 1px solid var(--sur2);
+            border-radius: var(--radius-lg);
             max-width: 800px;
             width: 100%;
             max-height: 90vh;
@@ -1376,7 +1393,7 @@ function generatePrintSingleHtml($r)
             max-width: 200px;
             max-height: 250px;
             border: 1px solid var(--sur2);
-            border-radius: 4px;
+            border-radius: var(--radius-sm);
         }
     </style>
 </head>

@@ -26,6 +26,7 @@
 .pkg-table-wrap {
   overflow-x: auto;
   border: 1px solid var(--color-surface-2);
+  border-radius: var(--radius-lg);
 }
 
 .pkg-table {
@@ -101,6 +102,7 @@
   display: inline-block;
   padding: 14px 32px;
   border: 1px solid var(--color-accent);
+  border-radius: var(--radius-pill);
   color: var(--color-text);
   font-family: var(--font-mono);
   font-size: 11px;
@@ -139,6 +141,8 @@
   .pkg-table tr {
     margin-bottom: 12px;
     border: 1px solid var(--color-surface-2);
+    border-radius: var(--radius-md);
+    overflow: hidden;
   }
 
   .pkg-table td {
